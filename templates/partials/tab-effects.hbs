@@ -1,0 +1,97 @@
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Effects.HeaderTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Effects.HeaderDesc"}}</p>
+    </div>
+  </div>
+
+  <!-- Arrival -->
+  <div class="boss-encounter-phase-card">
+    <div class="boss-encounter-phase-head">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Effects.ArrivalTitle"}}</span>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testEffect" data-category="arrivals" data-field="effects.arrivalPreset" data-webm-field="effects.arrivalWebm">
+        <i class="fa-solid fa-bolt"></i> {{localize "BOSS_ENCOUNTER.Editor.Effects.TestEffect"}}
+      </button>
+    </div>
+    <div class="boss-encounter-grid-2">
+      <div class="boss-encounter-field">
+        <select class="boss-encounter-select" data-bind="effects.arrivalPreset">
+          <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+          {{#each fxOptions.arrivals}}
+            <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}} — {{this.shaderType}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="effects.arrivalWebm" value="{{encounter.effects.arrivalWebm}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Effects.WebmPlaceholder'}}" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="effects.arrivalWebm" data-type="video">
+          <i class="fa-solid fa-film"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Default Phase -->
+  <div class="boss-encounter-phase-card">
+    <div class="boss-encounter-phase-head">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Effects.PhaseTitle"}}</span>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testEffect" data-category="phases" data-field="effects.phaseDefaultPreset">
+        <i class="fa-solid fa-fire"></i> {{localize "BOSS_ENCOUNTER.Editor.Effects.TestEffect"}}
+      </button>
+    </div>
+    <select class="boss-encounter-select" data-bind="effects.phaseDefaultPreset">
+      <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+      {{#each fxOptions.phases}}
+        <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}} — {{this.shaderType}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <!-- Terrain -->
+  <div class="boss-encounter-phase-card">
+    <div class="boss-encounter-phase-head">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Effects.TerrainTitle"}}</span>
+      <div style="display: flex; gap: 6px;">
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testEffect" data-category="terrains" data-field="effects.terrainPreset">
+          <i class="fa-solid fa-mountain"></i> {{localize "BOSS_ENCOUNTER.Editor.Effects.TestEffect"}}
+        </button>
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="clearTerrain">
+          <i class="fa-solid fa-eraser"></i> {{localize "BOSS_ENCOUNTER.Editor.Effects.ClearTerrain"}}
+        </button>
+      </div>
+    </div>
+    <select class="boss-encounter-select" data-bind="effects.terrainPreset">
+      <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+      {{#each fxOptions.terrains}}
+        <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}} — {{this.shaderType}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <!-- Defeat -->
+  <div class="boss-encounter-phase-card">
+    <div class="boss-encounter-phase-head">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Effects.DefeatTitle"}}</span>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testEffect" data-category="defeats" data-field="effects.defeatPreset" data-webm-field="effects.defeatWebm">
+        <i class="fa-solid fa-skull"></i> {{localize "BOSS_ENCOUNTER.Editor.Effects.TestEffect"}}
+      </button>
+    </div>
+    <div class="boss-encounter-grid-2">
+      <div class="boss-encounter-field">
+        <select class="boss-encounter-select" data-bind="effects.defeatPreset">
+          <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+          {{#each fxOptions.defeats}}
+            <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}} — {{this.shaderType}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="effects.defeatWebm" value="{{encounter.effects.defeatWebm}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Effects.WebmPlaceholder'}}" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="effects.defeatWebm" data-type="video">
+          <i class="fa-solid fa-film"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

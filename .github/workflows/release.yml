@@ -1,0 +1,55 @@
+name: Release Foundry Module
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0) to build and upload assets to"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate JSON manifests & translations
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const f of ["module.json", "lang/en.json", "lang/pt-BR.json"]) {
+              JSON.parse(fs.readFileSync(f, "utf8"));
+              console.log("Valid JSON:", f);
+            }
+          '
+
+      - name: Syntax check ES modules
+        run: |
+          find scripts tools -name "*.mjs" -print0 | xargs -0 -n1 node --check
+
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
+
+      - name: Package Foundry release assets (module.json + boss-encounter.zip)
+        env:
+          INPUT_VERSION: ${{ inputs.tag }}
+        run: node tools/package-release.mjs
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release upload "$TARGET_TAG" dist/module.json dist/boss-encounter.zip --clobber

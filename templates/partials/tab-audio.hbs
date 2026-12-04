@@ -1,0 +1,131 @@
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Audio.TracksTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Audio.TracksDesc"}}</p>
+    </div>
+    <button type="button" class="boss-encounter-btn boss-encounter-btn-sm boss-encounter-btn-danger" data-action="stopAllAudio">
+      <i class="fa-solid fa-stop"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.StopAudio"}}
+    </button>
+  </div>
+
+  <div class="boss-encounter-field">
+    <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.IntroTrack"}}</label>
+    <div class="boss-encounter-file-row">
+      <input type="text" class="boss-encounter-input" data-bind="audio.introTrack" value="{{encounter.audio.introTrack}}" placeholder="audio/boss-intro.ogg" />
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="audio.introTrack" data-type="audio"><i class="fa-solid fa-music"></i></button>
+    </div>
+  </div>
+
+  <div class="boss-encounter-field">
+    <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.CombatTrack"}}</label>
+    <div class="boss-encounter-file-row">
+      <input type="text" class="boss-encounter-input" data-bind="audio.combatTrack" value="{{encounter.audio.combatTrack}}" placeholder="audio/boss-combat.ogg" />
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="audio.combatTrack" data-type="audio"><i class="fa-solid fa-music"></i></button>
+    </div>
+  </div>
+
+  <div class="boss-encounter-field">
+    <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseTrack"}}</label>
+    <div class="boss-encounter-file-row">
+      <input type="text" class="boss-encounter-input" data-bind="audio.phaseTrack" value="{{encounter.audio.phaseTrack}}" placeholder="audio/boss-phase.ogg" />
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="audio.phaseTrack" data-type="audio"><i class="fa-solid fa-music"></i></button>
+    </div>
+  </div>
+
+  <div class="boss-encounter-field">
+    <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.MythicTrack"}}</label>
+    <div class="boss-encounter-file-row">
+      <input type="text" class="boss-encounter-input" data-bind="audio.mythicTrack" value="{{encounter.audio.mythicTrack}}" placeholder="audio/boss-mythic.ogg" />
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="audio.mythicTrack" data-type="audio"><i class="fa-solid fa-music"></i></button>
+    </div>
+  </div>
+
+  <div class="boss-encounter-field">
+    <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.VictoryTrack"}}</label>
+    <div class="boss-encounter-file-row">
+      <input type="text" class="boss-encounter-input" data-bind="audio.victoryTrack" value="{{encounter.audio.victoryTrack}}" placeholder="audio/boss-victory.ogg" />
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="audio.victoryTrack" data-type="audio"><i class="fa-solid fa-music"></i></button>
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.Volume"}}</label>
+      <div class="boss-encounter-range-row">
+        <input type="range" min="0" max="1" step="0.05" data-bind="audio.volume" data-type="number" value="{{encounter.audio.volume}}" />
+        <span class="boss-encounter-range-val" data-range-display="audio.volume">{{encounter.audio.volume}}</span>
+      </div>
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.FadeMs"}}</label>
+      <input type="number" min="0" max="10000" step="100" class="boss-encounter-input" data-bind="audio.fadeMs" data-type="number" value="{{encounter.audio.fadeMs}}" />
+    </div>
+  </div>
+</div>
+
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Audio.SfxTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Audio.SfxDesc"}}</p>
+    </div>
+  </div>
+
+  <label class="boss-encounter-field-row">
+    <div>
+      <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Audio.BuiltInSfx"}}</div>
+      <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Audio.BuiltInSfxHint"}}</div>
+    </div>
+    <input type="checkbox" class="boss-encounter-checkbox" data-bind="audio.enableBuiltInSfx" {{#if encounter.audio.enableBuiltInSfx}}checked{{/if}} />
+  </label>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Audio.ArrivalSfx"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="audio.arrivalSfx" value="{{encounter.audio.arrivalSfx}}" placeholder="audio/arrival.ogg" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="audio.arrivalSfx" data-type="audio"><i class="fa-solid fa-music"></i></button>
+      </div>
+    </div>
+
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Audio.PhaseSfx"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="audio.phaseSfx" value="{{encounter.audio.phaseSfx}}" placeholder="audio/phase.ogg" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="audio.phaseSfx" data-type="audio"><i class="fa-solid fa-music"></i></button>
+      </div>
+    </div>
+
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Audio.MythicSfx"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="audio.mythicSfx" value="{{encounter.audio.mythicSfx}}" placeholder="audio/mythic.ogg" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="audio.mythicSfx" data-type="audio"><i class="fa-solid fa-music"></i></button>
+      </div>
+    </div>
+
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Audio.DefeatSfx"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="audio.defeatSfx" value="{{encounter.audio.defeatSfx}}" placeholder="audio/defeat.ogg" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="audio.defeatSfx" data-type="audio"><i class="fa-solid fa-music"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="boss-encounter-field">
+    <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Audio.TestSfx"}}</label>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testSfx" data-cue="intro"><i class="fa-solid fa-volume-high"></i> {{localize "BOSS_ENCOUNTER.Editor.Audio.CueIntro"}}</button>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testSfx" data-cue="arrival"><i class="fa-solid fa-volume-high"></i> {{localize "BOSS_ENCOUNTER.Editor.Audio.CueArrival"}}</button>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testSfx" data-cue="phase"><i class="fa-solid fa-volume-high"></i> {{localize "BOSS_ENCOUNTER.Editor.Audio.CuePhase"}}</button>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testSfx" data-cue="mythic"><i class="fa-solid fa-volume-high"></i> {{localize "BOSS_ENCOUNTER.Editor.Audio.CueMythic"}}</button>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testSfx" data-cue="lair"><i class="fa-solid fa-volume-high"></i> {{localize "BOSS_ENCOUNTER.Editor.Audio.CueLair"}}</button>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testSfx" data-cue="victory"><i class="fa-solid fa-volume-high"></i> {{localize "BOSS_ENCOUNTER.Editor.Audio.CueVictory"}}</button>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testSfx" data-cue="defeat"><i class="fa-solid fa-volume-high"></i> {{localize "BOSS_ENCOUNTER.Editor.Audio.CueDefeat"}}</button>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testSfx" data-cue="reinforcements"><i class="fa-solid fa-volume-high"></i> {{localize "BOSS_ENCOUNTER.Editor.Audio.CueReinforcements"}}</button>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="testSfx" data-cue="diceRoll"><i class="fa-solid fa-dice-d20"></i> {{localize "BOSS_ENCOUNTER.Editor.Audio.CueDice"}}</button>
+    </div>
+  </div>
+</div>

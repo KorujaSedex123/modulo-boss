@@ -1,0 +1,36 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate JSON files
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const f of ["module.json", "lang/en.json", "lang/pt-BR.json"]) {
+              JSON.parse(fs.readFileSync(f, "utf8"));
+              console.log("Valid JSON:", f);
+            }
+          '
+
+      - name: Syntax check ES modules
+        run: |
+          find scripts tools -name "*.mjs" -print0 | xargs -0 -n1 node --check
+
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs

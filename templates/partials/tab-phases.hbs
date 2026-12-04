@@ -1,0 +1,389 @@
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Phases.BarDisplayTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Phases.BarDisplayDesc"}}</p>
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-3">
+    <label class="boss-encounter-field-row">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.ShowBar"}}</span>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="barAndPhases.showBar" {{#if encounter.barAndPhases.showBar}}checked{{/if}} />
+    </label>
+    <label class="boss-encounter-field-row">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.ShowExactHp"}}</span>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="barAndPhases.showExactHpToPlayers" {{#if encounter.barAndPhases.showExactHpToPlayers}}checked{{/if}} />
+    </label>
+    <label class="boss-encounter-field-row">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.ShowPercentage"}}</span>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="barAndPhases.showPercentage" {{#if encounter.barAndPhases.showPercentage}}checked{{/if}} />
+    </label>
+  </div>
+</div>
+
+<!-- LEGENDARY ACTIONS, RESISTANCES & LAIR ACTION -->
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Phases.LegendaryTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Phases.LegendaryDesc"}}</p>
+    </div>
+    <input type="checkbox" class="boss-encounter-checkbox" data-bind="legendary.enabled" {{#if encounter.legendary.enabled}}checked{{/if}} />
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <label class="boss-encounter-field-row">
+      <div>
+        <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.SyncFrom5e"}}</div>
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Phases.SyncFrom5eHint"}}</div>
+      </div>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="legendary.syncFrom5e" {{#if encounter.legendary.syncFrom5e}}checked{{/if}} />
+    </label>
+    <label class="boss-encounter-field-row">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.AutoRecharge"}}</span>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="legendary.autoRechargeOnBossTurn" {{#if encounter.legendary.autoRechargeOnBossTurn}}checked{{/if}} />
+    </label>
+  </div>
+
+  <div class="boss-encounter-grid-3">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.ActionsMax"}}</label>
+      <input type="number" min="0" max="10" class="boss-encounter-input" data-bind="legendary.actionsMax" data-type="number" value="{{encounter.legendary.actionsMax}}" />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.ResistancesMax"}}</label>
+      <input type="number" min="0" max="10" class="boss-encounter-input" data-bind="legendary.resistancesMax" data-type="number" value="{{encounter.legendary.resistancesMax}}" />
+    </div>
+    <label class="boss-encounter-field-row">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.ShowOnBar"}}</span>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="legendary.showOnBossBar" {{#if encounter.legendary.showOnBossBar}}checked{{/if}} />
+    </label>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <label class="boss-encounter-field-row">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.LairEnabled"}}</span>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="legendary.lairActionEnabled" {{#if encounter.legendary.lairActionEnabled}}checked{{/if}} />
+    </label>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.LairInitiative"}}</label>
+      <input type="number" min="1" max="30" class="boss-encounter-input" data-bind="legendary.lairInitiative" data-type="number" value="{{encounter.legendary.lairInitiative}}" />
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.LairTitle"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="legendary.lairTitle" value="{{encounter.legendary.lairTitle}}" />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.LairSubtitle"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="legendary.lairSubtitle" value="{{encounter.legendary.lairSubtitle}}" />
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.LairShader"}}</label>
+      <select class="boss-encounter-select" data-bind="legendary.lairEffectPreset">
+        <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+        {{#each lairEffectOptions}}
+          <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Phases.LairSfx"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="legendary.lairSfx" value="{{encounter.legendary.lairSfx}}" placeholder="audio/lair.ogg" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="legendary.lairSfx" data-type="audio">
+          <i class="fa-solid fa-music"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STANDARD PHASES (MAX 8) -->
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Phases.PhasesTitle"}} ({{phasesList.length}} / 8)</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Phases.PhasesDesc"}}</p>
+    </div>
+    <button type="button" class="boss-encounter-btn boss-encounter-btn-sm boss-encounter-btn-primary" data-action="addPhase" {{#unless canAddPhase}}disabled{{/unless}}>
+      <i class="fa-solid fa-plus"></i> {{localize "BOSS_ENCOUNTER.Editor.Fields.AddPhase"}}
+    </button>
+  </div>
+
+  {{#if phasesList.length}}
+    {{#each phasesList}}
+      <div class="boss-encounter-phase-card">
+        <div class="boss-encounter-phase-head">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="boss-encounter-phase-badge">{{localize "BOSS_ENCOUNTER.Editor.Phases.PhaseBadge"}} {{this.displayIndex}}</span>
+            <strong>{{this.name}}</strong>
+            <span class="boss-encounter-tag">&le; {{this.hpPercent}}% PV</span>
+          </div>
+          <div style="display: flex; gap: 4px;">
+            <button type="button" class="boss-encounter-icon-btn" data-action="movePhaseUp" data-index="{{this.index}}" {{#if this.isFirst}}disabled{{/if}}>
+              <i class="fa-solid fa-arrow-up"></i>
+            </button>
+            <button type="button" class="boss-encounter-icon-btn" data-action="movePhaseDown" data-index="{{this.index}}" {{#if this.isLast}}disabled{{/if}}>
+              <i class="fa-solid fa-arrow-down"></i>
+            </button>
+            <button type="button" class="boss-encounter-icon-btn is-danger" data-action="removePhase" data-index="{{this.index}}">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="boss-encounter-grid-3">
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseName"}}</label>
+            <input type="text" class="boss-encounter-input" data-phase-index="{{this.index}}" data-phase-field="name" value="{{this.name}}" />
+          </div>
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseSubtitle"}}</label>
+            <input type="text" class="boss-encounter-input" data-phase-index="{{this.index}}" data-phase-field="subtitle" value="{{this.subtitle}}" />
+          </div>
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.HpPercent"}}</label>
+            <input type="number" min="1" max="99" class="boss-encounter-input" data-phase-index="{{this.index}}" data-phase-field="hpPercent" data-type="number" value="{{this.hpPercent}}" />
+          </div>
+        </div>
+
+        <div class="boss-encounter-field">
+          <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.Announcement"}}</label>
+          <input type="text" class="boss-encounter-input" data-phase-index="{{this.index}}" data-phase-field="announcement" value="{{this.announcement}}" />
+        </div>
+
+        <div class="boss-encounter-grid-2">
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseShader"}}</label>
+            <select class="boss-encounter-select" data-phase-index="{{this.index}}" data-phase-field="effectPreset">
+              <option value="">{{localize "BOSS_ENCOUNTER.Editor.Phases.UseDefaultPhase"}}</option>
+              {{#each this.phaseShaderOptions}}
+                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseTerrain"}}</label>
+            <select class="boss-encounter-select" data-phase-index="{{this.index}}" data-phase-field="terrainPreset">
+              <option value="">{{localize "BOSS_ENCOUNTER.Editor.Phases.KeepTerrain"}}</option>
+              {{#each this.terrainOptions}}
+                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+              {{/each}}
+            </select>
+          </div>
+        </div>
+
+        <div class="boss-encounter-grid-2">
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseWebm"}}</label>
+            <div class="boss-encounter-file-row">
+              <input type="text" class="boss-encounter-input" data-phase-index="{{this.index}}" data-phase-field="webmOverlay" value="{{this.webmOverlay}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Effects.WebmPlaceholder'}}" />
+              <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickPhaseFile" data-phase-index="{{this.index}}" data-phase-field="webmOverlay" data-type="video">
+                <i class="fa-solid fa-film"></i>
+              </button>
+            </div>
+          </div>
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseAudio"}}</label>
+            <div class="boss-encounter-file-row">
+              <input type="text" class="boss-encounter-input" data-phase-index="{{this.index}}" data-phase-field="audioTrack" value="{{this.audioTrack}}" placeholder="audio/phase.ogg" />
+              <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickPhaseFile" data-phase-index="{{this.index}}" data-phase-field="audioTrack" data-type="audio">
+                <i class="fa-solid fa-music"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    {{/each}}
+  {{else}}
+    <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Phases.NoPhases"}}</div>
+  {{/if}}
+</div>
+
+<!-- MYTHIC STATE -->
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Phases.MythicTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Phases.MythicDesc"}}</p>
+    </div>
+    <input type="checkbox" class="boss-encounter-checkbox" data-bind="barAndPhases.mythic.enabled" {{#if encounter.barAndPhases.mythic.enabled}}checked{{/if}} />
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <label class="boss-encounter-field-row">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.MythicTriggerZero"}}</span>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="barAndPhases.mythic.triggerAtZero" {{#if encounter.barAndPhases.mythic.triggerAtZero}}checked{{/if}} />
+    </label>
+    <label class="boss-encounter-field-row">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.RefreshLegendary5e"}}</span>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="barAndPhases.mythic.refreshLegendaryActions5e" {{#if encounter.barAndPhases.mythic.refreshLegendaryActions5e}}checked{{/if}} />
+    </label>
+  </div>
+
+  <div class="boss-encounter-grid-3">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.MythicName"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="barAndPhases.mythic.name" value="{{encounter.barAndPhases.mythic.name}}" />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.MythicSubtitle"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="barAndPhases.mythic.subtitle" value="{{encounter.barAndPhases.mythic.subtitle}}" />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.MythicMaxHp"}}</label>
+      <input type="number" min="0" class="boss-encounter-input" data-bind="barAndPhases.mythic.newMaxHp" data-type="number" value="{{encounter.barAndPhases.mythic.newMaxHp}}" />
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.MythicTokenImg"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="barAndPhases.mythic.newTokenImg" value="{{encounter.barAndPhases.mythic.newTokenImg}}" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="barAndPhases.mythic.newTokenImg" data-type="image">
+          <i class="fa-solid fa-folder-open"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.MythicActorUuid"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="barAndPhases.mythic.newActorUuid" value="{{encounter.barAndPhases.mythic.newActorUuid}}" placeholder="Actor.xxx" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickMythicActor">
+          <i class="fa-solid fa-crosshairs"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.MythicArrivalShader"}}</label>
+      <select class="boss-encounter-select" data-bind="barAndPhases.mythic.arrivalPreset">
+        <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+        {{#each mythicArrivalOptions}}
+          <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.MythicAudio"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="barAndPhases.mythic.audioTrack" value="{{encounter.barAndPhases.mythic.audioTrack}}" placeholder="audio/mythic.ogg" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="barAndPhases.mythic.audioTrack" data-type="audio">
+          <i class="fa-solid fa-music"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MYTHIC PHASES -->
+  <div class="boss-encounter-card-header" style="margin-top: 6px;">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Phases.MythicPhasesTitle"}} ({{mythicPhasesList.length}} / 8)</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Phases.MythicPhasesDesc"}}</p>
+    </div>
+    <button type="button" class="boss-encounter-btn boss-encounter-btn-sm boss-encounter-btn-primary" data-action="addMythicPhase" {{#unless canAddMythicPhase}}disabled{{/unless}}>
+      <i class="fa-solid fa-plus"></i> {{localize "BOSS_ENCOUNTER.Editor.Phases.AddMythicPhase"}}
+    </button>
+  </div>
+
+  {{#if mythicPhasesList.length}}
+    {{#each mythicPhasesList}}
+      <div class="boss-encounter-phase-card">
+        <div class="boss-encounter-phase-head">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="boss-encounter-phase-badge">{{localize "BOSS_ENCOUNTER.Editor.Phases.MythicBadge"}} {{this.displayIndex}}</span>
+            <strong>{{this.name}}</strong>
+            <span class="boss-encounter-tag">&le; {{this.hpPercent}}% PV</span>
+          </div>
+          <div style="display: flex; gap: 4px;">
+            <button type="button" class="boss-encounter-icon-btn" data-action="moveMythicPhaseUp" data-index="{{this.index}}" {{#if this.isFirst}}disabled{{/if}}>
+              <i class="fa-solid fa-arrow-up"></i>
+            </button>
+            <button type="button" class="boss-encounter-icon-btn" data-action="moveMythicPhaseDown" data-index="{{this.index}}" {{#if this.isLast}}disabled{{/if}}>
+              <i class="fa-solid fa-arrow-down"></i>
+            </button>
+            <button type="button" class="boss-encounter-icon-btn is-danger" data-action="removeMythicPhase" data-index="{{this.index}}">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="boss-encounter-grid-3">
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseName"}}</label>
+            <input type="text" class="boss-encounter-input" data-mythic-phase-index="{{this.index}}" data-phase-field="name" value="{{this.name}}" />
+          </div>
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseSubtitle"}}</label>
+            <input type="text" class="boss-encounter-input" data-mythic-phase-index="{{this.index}}" data-phase-field="subtitle" value="{{this.subtitle}}" />
+          </div>
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.HpPercent"}}</label>
+            <input type="number" min="1" max="99" class="boss-encounter-input" data-mythic-phase-index="{{this.index}}" data-phase-field="hpPercent" data-type="number" value="{{this.hpPercent}}" />
+          </div>
+        </div>
+
+        <div class="boss-encounter-field">
+          <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.Announcement"}}</label>
+          <input type="text" class="boss-encounter-input" data-mythic-phase-index="{{this.index}}" data-phase-field="announcement" value="{{this.announcement}}" />
+        </div>
+
+        <div class="boss-encounter-grid-2">
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseShader"}}</label>
+            <select class="boss-encounter-select" data-mythic-phase-index="{{this.index}}" data-phase-field="effectPreset">
+              <option value="">{{localize "BOSS_ENCOUNTER.Editor.Phases.UseDefaultPhase"}}</option>
+              {{#each this.phaseShaderOptions}}
+                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseTerrain"}}</label>
+            <select class="boss-encounter-select" data-mythic-phase-index="{{this.index}}" data-phase-field="terrainPreset">
+              <option value="">{{localize "BOSS_ENCOUNTER.Editor.Phases.KeepTerrain"}}</option>
+              {{#each this.terrainOptions}}
+                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+              {{/each}}
+            </select>
+          </div>
+        </div>
+
+        <div class="boss-encounter-grid-2">
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseWebm"}}</label>
+            <div class="boss-encounter-file-row">
+              <input type="text" class="boss-encounter-input" data-mythic-phase-index="{{this.index}}" data-phase-field="webmOverlay" value="{{this.webmOverlay}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Effects.WebmPlaceholder'}}" />
+              <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickMythicPhaseFile" data-phase-index="{{this.index}}" data-phase-field="webmOverlay" data-type="video">
+                <i class="fa-solid fa-film"></i>
+              </button>
+            </div>
+          </div>
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseAudio"}}</label>
+            <div class="boss-encounter-file-row">
+              <input type="text" class="boss-encounter-input" data-mythic-phase-index="{{this.index}}" data-phase-field="audioTrack" value="{{this.audioTrack}}" placeholder="audio/phase.ogg" />
+              <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickMythicPhaseFile" data-phase-index="{{this.index}}" data-phase-field="audioTrack" data-type="audio">
+                <i class="fa-solid fa-music"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    {{/each}}
+  {{else}}
+    <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Phases.NoMythicPhases"}}</div>
+  {{/if}}
+</div>

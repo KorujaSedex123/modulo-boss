@@ -1,0 +1,1742 @@
+/* ==========================================================================
+   Boss Encounter — Scoped Overlays Stylesheet
+   All selectors strictly scoped under .boss-encounter-* or #boss-encounter-*
+   ========================================================================== */
+
+.boss-encounter-overlay {
+  font-family: var(--be-font-ui, "Signika", system-ui, sans-serif);
+  color: var(--be-text, #f5efe6);
+  box-sizing: border-box;
+  user-select: none;
+}
+
+.boss-encounter-overlay *,
+.boss-encounter-overlay *::before,
+.boss-encounter-overlay *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   1. Intro Overlay (#boss-encounter-intro-overlay)
+   ========================================================================== */
+
+#boss-encounter-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--be-bg-deep, #0b0807);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+#boss-encounter-intro-overlay.is-visible {
+  opacity: 1;
+}
+
+#boss-encounter-intro-overlay.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boss-encounter-intro-bg {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.boss-encounter-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.34;
+  transform: scale(1.04);
+  animation: boss-encounter-slow-zoom 14s ease-out forwards;
+}
+
+.boss-encounter-intro-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--be-vignette);
+  pointer-events: none;
+}
+
+.boss-encounter-film-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boss-encounter-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.boss-encounter-particle {
+  position: absolute;
+  bottom: -16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--be-particle-a) 0%, var(--be-particle-b) 55%, transparent 100%);
+  opacity: 0;
+  animation: boss-encounter-float-up var(--be-p-dur, 7s) linear var(--be-p-delay, 0s) infinite;
+}
+
+.boss-encounter-intro-art-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--be-border-strong);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.78), 0 0 36px var(--be-accent-glow);
+  background: rgba(8, 8, 12, 0.7);
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
+  animation: boss-encounter-reveal 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s forwards;
+}
+
+.boss-encounter-intro-art-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid var(--be-border);
+  border-radius: inherit;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.boss-encounter-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.boss-encounter-intro-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  z-index: 3;
+}
+
+.boss-encounter-intro-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--be-accent);
+  opacity: 0;
+  animation: boss-encounter-reveal 0.6s ease 0.15s forwards;
+}
+
+.boss-encounter-intro-title {
+  margin: 0;
+  font-family: var(--be-font-display);
+  font-size: clamp(2.2rem, 5vw, 4.1rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--be-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.88));
+  opacity: 0;
+  animation: boss-encounter-reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.22s forwards;
+}
+
+.boss-encounter-intro-divider {
+  width: min(260px, 60%);
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--be-accent) 50%, transparent 100%);
+  opacity: 0;
+  animation: boss-encounter-reveal 0.7s ease 0.32s forwards;
+}
+
+.boss-encounter-layout-art-left .boss-encounter-intro-divider,
+.boss-encounter-layout-art-right .boss-encounter-intro-divider {
+  background: linear-gradient(90deg, var(--be-accent) 0%, transparent 100%);
+}
+
+.boss-encounter-intro-subtitle {
+  margin: 0;
+  font-family: var(--be-font-display);
+  font-size: clamp(1rem, 2vw, 1.38rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--be-text-muted);
+  opacity: 0;
+  animation: boss-encounter-reveal 0.8s ease 0.36s forwards;
+}
+
+.boss-encounter-intro-quote {
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 1.2rem;
+  max-width: 60ch;
+  font-family: var(--be-font-display);
+  font-style: italic;
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  line-height: 1.55;
+  color: var(--be-text);
+  background: rgba(0, 0, 0, 0.34);
+  border-left: 2px solid var(--be-accent);
+  border-right: 2px solid var(--be-accent);
+  border-radius: 6px;
+  opacity: 0;
+  animation: boss-encounter-reveal 0.85s ease 0.48s forwards;
+}
+
+.boss-encounter-preview-badge {
+  position: fixed;
+  top: 20px;
+  left: 22px;
+  z-index: 5;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--be-border-strong);
+  background: var(--be-bg-panel);
+  color: var(--be-accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.boss-encounter-intro-actions {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.boss-encounter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.52rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--be-border);
+  background: var(--be-bg-elevated);
+  color: var(--be-text);
+  font-family: var(--be-font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.boss-encounter-btn:hover:not(:disabled) {
+  border-color: var(--be-border-strong);
+  box-shadow: 0 0 16px var(--be-accent-glow);
+  transform: translateY(-1px);
+}
+
+.boss-encounter-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.boss-encounter-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.boss-encounter-btn-primary {
+  background: linear-gradient(135deg, var(--be-accent-2) 0%, var(--be-accent) 100%);
+  border-color: var(--be-border-strong);
+  color: #140d08;
+  font-weight: 700;
+}
+
+.boss-encounter-btn-danger {
+  background: rgba(132, 26, 26, 0.85);
+  border-color: rgba(238, 92, 92, 0.55);
+  color: #ffecec;
+}
+
+.boss-encounter-intro-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: 5;
+}
+
+.boss-encounter-intro-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--be-accent-2), var(--be-accent));
+  box-shadow: 0 0 10px var(--be-accent-glow);
+}
+
+/* ==========================================================================
+   2. Initiative Stage (#boss-encounter-initiative-stage)
+   ========================================================================== */
+
+#boss-encounter-initiative-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: radial-gradient(circle at 50% 40%, rgba(18, 16, 26, 0.84) 0%, rgba(6, 6, 10, 0.94) 100%);
+  backdrop-filter: blur(8px);
+}
+
+.boss-encounter-stage-header {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+.boss-encounter-stage-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--be-accent);
+  margin-bottom: 0.25rem;
+}
+
+.boss-encounter-stage-title {
+  margin: 0;
+  font-family: var(--be-font-display);
+  font-size: clamp(1.45rem, 2.8vw, 2.2rem);
+  background: var(--be-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.boss-encounter-stage-grid {
+  width: min(1160px, 95vw);
+  max-height: 78vh;
+  display: grid;
+  grid-template-columns: minmax(250px, 1.05fr) minmax(300px, 1.25fr) minmax(250px, 1fr);
+  gap: 1.15rem;
+  align-items: stretch;
+}
+
+.boss-encounter-stage-col {
+  display: flex;
+  flex-direction: column;
+  background: var(--be-bg-panel);
+  border: 1px solid var(--be-border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+}
+
+.boss-encounter-col-title {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--be-border);
+  font-family: var(--be-font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--be-accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.boss-encounter-init-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-right: 0.2rem;
+}
+
+.boss-encounter-init-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.boss-encounter-init-row.is-boss {
+  border-color: var(--be-border-strong);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.boss-encounter-init-row.is-owned {
+  border-color: var(--be-accent);
+}
+
+.boss-encounter-init-row.is-selectable {
+  cursor: pointer;
+}
+
+.boss-encounter-init-row.is-selectable:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--be-border-strong);
+}
+
+.boss-encounter-init-row.is-target {
+  border-color: var(--be-accent);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 100%);
+  box-shadow: inset 3px 0 0 var(--be-accent), 0 0 14px var(--be-accent-glow);
+}
+
+.boss-encounter-init-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--be-border);
+  background: #141218;
+}
+
+.boss-encounter-init-meta {
+  min-width: 0;
+}
+
+.boss-encounter-init-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--be-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boss-encounter-init-tag {
+  font-size: 0.7rem;
+  color: var(--be-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.boss-encounter-init-score-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.boss-encounter-init-score {
+  font-family: var(--be-font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+  min-width: 2.4rem;
+  text-align: center;
+  padding: 0.22rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid var(--be-border);
+  color: var(--be-accent);
+}
+
+.boss-encounter-init-score.is-pending {
+  color: var(--be-text-muted);
+  font-size: 0.78rem;
+}
+
+.boss-encounter-row-roll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--be-border);
+  background: rgba(0, 0, 0, 0.42);
+  color: var(--be-accent);
+  cursor: pointer;
+  padding: 0;
+  font-size: 0.82rem;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.boss-encounter-row-roll-btn:hover {
+  transform: scale(1.08);
+  border-color: var(--be-accent);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Center D20 Stage */
+.boss-encounter-d20-stage {
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.06) 0%, var(--be-bg-panel) 72%);
+}
+
+.boss-encounter-target-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 0.28rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--be-border-strong);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--be-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boss-encounter-d20-pedestal {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.15rem auto;
+  perspective: 700px;
+}
+
+.boss-encounter-d20-aura {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--be-accent-glow) 0%, transparent 70%);
+  filter: blur(10px);
+  animation: boss-encounter-pulse-soft 3s ease-in-out infinite;
+}
+
+.boss-encounter-d20-btn {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease;
+}
+
+.boss-encounter-d20-btn:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+
+.boss-encounter-d20-btn.is-rolling {
+  transform: scale(1.08);
+}
+
+.boss-encounter-d20-canvas-host {
+  width: 176px;
+  height: 176px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.boss-encounter-d20-canvas {
+  display: block;
+  width: 176px;
+  height: 176px;
+  filter: drop-shadow(0 10px 22px var(--be-accent-glow));
+  pointer-events: none;
+}
+
+.boss-encounter-d20-total-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  padding: 0.28rem 0.85rem;
+  margin-bottom: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--be-border);
+  background: rgba(0, 0, 0, 0.5);
+  font-family: var(--be-font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--be-text-muted);
+}
+
+.boss-encounter-d20-total-badge.has-value {
+  border-color: var(--be-accent);
+  color: var(--be-accent);
+  box-shadow: 0 0 12px var(--be-accent-glow);
+}
+
+.boss-encounter-roll-modes {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--be-border);
+  gap: 3px;
+}
+
+.boss-encounter-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--be-text-muted);
+  padding: 0.38rem 0.72rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.boss-encounter-mode-btn.is-active {
+  background: var(--be-accent);
+  color: #120c08;
+  font-weight: 700;
+}
+
+.boss-encounter-manual-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.65rem;
+}
+
+.boss-encounter-input {
+  background: rgba(0, 0, 0, 0.48);
+  border: 1px solid var(--be-border);
+  border-radius: 7px;
+  color: var(--be-text);
+  padding: 0.42rem 0.6rem;
+  font-family: var(--be-font-mono);
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.boss-encounter-input:focus {
+  border-color: var(--be-accent);
+  box-shadow: 0 0 0 2px var(--be-accent-glow);
+}
+
+.boss-encounter-manual-input {
+  width: 96px;
+  text-align: center;
+}
+
+.boss-encounter-roll-status {
+  margin-top: 0.45rem;
+  min-height: 1.25rem;
+  font-size: 0.82rem;
+  color: var(--be-text-muted);
+}
+
+/* Right Combat Controls */
+.boss-encounter-controls-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  flex: 1;
+}
+
+.boss-encounter-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.84rem;
+}
+
+.boss-encounter-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.boss-encounter-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.boss-encounter-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--be-border);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.boss-encounter-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--be-text);
+  transition: transform 0.2s ease;
+}
+
+.boss-encounter-switch input:checked + .boss-encounter-switch-track {
+  background: var(--be-accent);
+}
+
+.boss-encounter-switch input:checked + .boss-encounter-switch-track::after {
+  transform: translateX(18px);
+  background: #140e0a;
+}
+
+.boss-encounter-npc-box {
+  flex: 1;
+  min-height: 80px;
+  max-height: 185px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.45rem;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.boss-encounter-npc-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  padding: 0.24rem 0.35rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.boss-encounter-npc-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.boss-encounter-controls-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: auto;
+}
+
+@media (max-width: 920px) {
+  .boss-encounter-stage-grid {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+
+/* ==========================================================================
+   3. Shared Boss Bar (#boss-encounter-boss-bar)
+   ========================================================================== */
+
+#boss-encounter-boss-bar {
+  position: fixed;
+  top: 64px;
+  left: calc(50% - 150px);
+  transform: translateX(-50%);
+  z-index: 9950;
+  width: min(640px, calc(100vw - 420px));
+  max-width: 92vw;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (max-width: 1100px) {
+  #boss-encounter-boss-bar {
+    left: calc(50% - 140px);
+    width: min(560px, calc(100vw - 360px));
+  }
+}
+
+.boss-encounter-phase-banner {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  min-width: min(520px, 86vw);
+  max-width: 92vw;
+  padding: 0.55rem 1.4rem;
+  border-radius: 10px;
+  background: linear-gradient(90deg, transparent 0%, var(--be-bg-panel-alt) 18%, var(--be-bg-panel-alt) 82%, transparent 100%);
+  border-top: 1px solid var(--be-border-strong);
+  border-bottom: 1px solid var(--be-border-strong);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+}
+
+.boss-encounter-phase-banner.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.boss-encounter-phase-banner-title {
+  font-family: var(--be-font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--be-accent);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.boss-encounter-phase-banner-sub {
+  font-size: 0.82rem;
+  color: var(--be-text);
+  margin-top: 0.12rem;
+}
+
+.boss-encounter-bar-shell {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.55rem 1rem 0.65rem 0.65rem;
+  border-radius: 999px 14px 14px 999px;
+  background: var(--be-bg-panel);
+  border: 1px solid var(--be-border-strong);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72), 0 0 22px var(--be-accent-glow);
+  backdrop-filter: blur(6px);
+}
+
+.boss-encounter-bar-shell.is-mythic {
+  border-color: var(--be-accent);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.82), 0 0 32px var(--be-accent-glow);
+}
+
+.boss-encounter-bar-portrait-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--be-accent);
+  box-shadow: 0 0 14px var(--be-accent-glow);
+  overflow: hidden;
+  background: #120e10;
+}
+
+.boss-encounter-bar-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.boss-encounter-bar-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.boss-encounter-bar-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.boss-encounter-bar-titles {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.boss-encounter-bar-name {
+  font-family: var(--be-font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--be-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boss-encounter-bar-phase {
+  font-size: 0.78rem;
+  color: var(--be-accent);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.boss-encounter-mythic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--be-accent-2), var(--be-accent));
+  color: #120b07;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.boss-encounter-bar-readouts {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  font-family: var(--be-font-mono);
+  font-size: 0.82rem;
+}
+
+.boss-encounter-bar-exact {
+  color: var(--be-text-muted);
+}
+
+.boss-encounter-bar-pct {
+  color: var(--be-accent);
+  font-weight: 700;
+}
+
+.boss-encounter-hp-track {
+  position: relative;
+  height: 15px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid var(--be-border);
+  overflow: hidden;
+}
+
+.boss-encounter-hp-trail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: var(--be-hp-trail);
+  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+
+.boss-encounter-hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: var(--be-hp-fill);
+  box-shadow: var(--be-hp-glow);
+  transition: width 0.32s ease-out;
+}
+
+.boss-encounter-hp-segments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(10% - 1px),
+    rgba(0, 0, 0, 0.35) calc(10% - 1px),
+    rgba(0, 0, 0, 0.35) 10%
+  );
+  z-index: 2;
+}
+
+.boss-encounter-phase-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #fff5d6;
+  box-shadow: 0 0 6px rgba(255, 245, 214, 0.9);
+  transform: translateX(-1px);
+  z-index: 3;
+}
+
+.boss-encounter-phase-marker.is-triggered {
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: none;
+}
+
+.boss-encounter-legendary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+}
+
+.boss-encounter-leg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.boss-encounter-leg-label {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--be-text-muted);
+  margin-right: 0.15rem;
+}
+
+.boss-encounter-leg-pip {
+  font-size: 0.78rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.22);
+  transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.boss-encounter-leg-pip.is-action.is-available {
+  color: var(--be-accent);
+  text-shadow: 0 0 8px var(--be-accent-glow);
+}
+
+.boss-encounter-leg-pip.is-resistance.is-available {
+  color: #7ee3a0;
+  filter: drop-shadow(0 0 4px rgba(126, 227, 160, 0.65));
+}
+
+.boss-encounter-leg-pip.is-resistance:not(.is-available) {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+
+/* ==========================================================================
+   4. GM Panel (#boss-encounter-gm-panel)
+   ========================================================================== */
+
+#boss-encounter-gm-panel {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 9970;
+  width: 356px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 96px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  background: var(--be-bg-panel);
+  border: 1px solid var(--be-border-strong);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 24px var(--be-accent-glow);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+
+.boss-encounter-gm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--be-bg-panel-alt);
+  border-bottom: 1px solid var(--be-border);
+  cursor: grab;
+}
+
+.boss-encounter-gm-header:active {
+  cursor: grabbing;
+}
+
+.boss-encounter-gm-heading {
+  min-width: 0;
+}
+
+.boss-encounter-gm-kicker {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--be-accent);
+}
+
+.boss-encounter-gm-boss {
+  font-family: var(--be-font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--be-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boss-encounter-gm-header-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.boss-encounter-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--be-border);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--be-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+}
+
+.boss-encounter-icon-btn:hover {
+  color: var(--be-text);
+  border-color: var(--be-border-strong);
+}
+
+.boss-encounter-gm-body {
+  padding: 0.75rem 0.85rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#boss-encounter-gm-panel.is-collapsed .boss-encounter-gm-body {
+  display: none;
+}
+
+.boss-encounter-gm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.boss-encounter-gm-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.boss-encounter-gm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.boss-encounter-gm-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--be-text-muted);
+}
+
+.boss-encounter-hp-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.28rem;
+}
+
+.boss-encounter-hp-btn {
+  padding: 0.32rem 0.2rem;
+  font-family: var(--be-font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--be-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--be-text);
+  cursor: pointer;
+}
+
+.boss-encounter-hp-btn.is-dmg:hover {
+  border-color: rgba(235, 84, 84, 0.75);
+  background: rgba(180, 42, 42, 0.42);
+}
+
+.boss-encounter-hp-btn.is-heal:hover {
+  border-color: rgba(84, 210, 128, 0.75);
+  background: rgba(34, 130, 74, 0.42);
+}
+
+.boss-encounter-custom-delta {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.boss-encounter-custom-delta .boss-encounter-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.32rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.boss-encounter-gm-actions-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.boss-encounter-gm-actions-2col .boss-encounter-btn {
+  padding: 0.42rem 0.55rem;
+  font-size: 0.77rem;
+}
+
+.boss-encounter-reinf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 130px;
+  overflow-y: auto;
+}
+
+.boss-encounter-reinf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.79rem;
+}
+
+.boss-encounter-gm-leg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.boss-encounter-gm-pips-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.boss-encounter-gm-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.boss-encounter-gm-pip {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid var(--be-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.28);
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boss-encounter-gm-pip.is-active {
+  color: var(--be-accent);
+  border-color: var(--be-accent);
+  background: rgba(224, 159, 62, 0.16);
+}
+
+.boss-encounter-gm-pip.is-res:not(.is-active) {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.boss-encounter-gm-pip.is-res.is-active {
+  color: #7ee3a0;
+  border-color: rgba(126, 227, 160, 0.55);
+  background: rgba(69, 179, 107, 0.16);
+}
+
+/* ==========================================================================
+   5. Ending Overlay (#boss-encounter-ending-overlay)
+   ========================================================================== */
+
+#boss-encounter-ending-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 4, 8, 0.76);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  cursor: pointer;
+}
+
+#boss-encounter-ending-overlay.is-visible {
+  opacity: 1;
+}
+
+.boss-encounter-ending-banner {
+  position: relative;
+  width: min(860px, 92vw);
+  padding: 2.5rem 2.2rem;
+  text-align: center;
+  border-top: 2px solid var(--be-accent);
+  border-bottom: 2px solid var(--be-accent);
+  background: linear-gradient(90deg, transparent 0%, var(--be-bg-panel-alt) 18%, var(--be-bg-panel-alt) 82%, transparent 100%);
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.85), 0 0 42px var(--be-accent-glow);
+  transform: scale(0.94);
+  transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+#boss-encounter-ending-overlay.is-visible .boss-encounter-ending-banner {
+  transform: scale(1);
+}
+
+#boss-encounter-ending-overlay.is-defeat .boss-encounter-ending-banner {
+  border-color: #c93b3b;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.9), 0 0 42px rgba(201, 59, 59, 0.35);
+}
+
+#boss-encounter-ending-overlay.is-mythic .boss-encounter-ending-banner {
+  border-color: var(--be-accent);
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.9), 0 0 54px var(--be-accent-glow);
+}
+
+.boss-encounter-ending-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--be-accent);
+  margin-bottom: 0.5rem;
+}
+
+#boss-encounter-ending-overlay.is-defeat .boss-encounter-ending-kicker {
+  color: #e86b6b;
+}
+
+.boss-encounter-ending-title {
+  margin: 0;
+  font-family: var(--be-font-display);
+  font-size: clamp(2.1rem, 5vw, 3.8rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--be-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#boss-encounter-ending-overlay.is-defeat .boss-encounter-ending-title {
+  background: linear-gradient(180deg, #ffe3e3 0%, #e66a6a 55%, #8f2222 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.boss-encounter-ending-sub {
+  margin: 0.7rem auto 0;
+  max-width: 58ch;
+  font-family: var(--be-font-display);
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  color: var(--be-text-muted);
+}
+
+.boss-encounter-ending-hint {
+  margin-top: 1.25rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--be-text-muted);
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   Animations & Photosensitive Mode Guards
+   ========================================================================== */
+
+@keyframes boss-encounter-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes boss-encounter-slow-zoom {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes boss-encounter-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.8);
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-95vh) scale(1.2);
+  }
+}
+
+@keyframes boss-encounter-pulse-soft {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes boss-encounter-d20-tumble {
+  0% {
+    transform: rotateZ(0deg) rotateX(0deg) scale(1);
+  }
+  45% {
+    transform: rotateZ(180deg) rotateX(24deg) scale(1.14);
+  }
+  100% {
+    transform: rotateZ(360deg) rotateX(0deg) scale(1);
+  }
+}
+
+.boss-encounter-photosensitive .boss-encounter-particle,
+.boss-encounter-photosensitive .boss-encounter-d20-aura,
+.boss-encounter-photosensitive .boss-encounter-bg-img,
+.boss-encounter-photosensitive .boss-encounter-d20-btn.is-rolling {
+  animation: none !important;
+}
+
+.boss-encounter-photosensitive .boss-encounter-particle {
+  display: none !important;
+}
+
+.boss-encounter-photosensitive .boss-encounter-hp-trail,
+.boss-encounter-photosensitive .boss-encounter-hp-fill,
+.boss-encounter-photosensitive .boss-encounter-ending-banner,
+.boss-encounter-photosensitive .boss-encounter-phase-banner {
+  transition: opacity 0.2s linear !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boss-encounter-particle,
+  .boss-encounter-d20-aura,
+  .boss-encounter-bg-img,
+  .boss-encounter-d20-btn.is-rolling {
+    animation: none !important;
+  }
+
+  .boss-encounter-particle {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   6. Foundry Native Integration Controls (Token HUD, Combat Tracker, Launch)
+   ========================================================================== */
+
+.boss-encounter-hud-btn {
+  color: #d7dce8;
+  transition: color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.boss-encounter-hud-btn.is-boss {
+  color: #ffcf70 !important;
+  border-color: rgba(245, 179, 66, 0.8) !important;
+  box-shadow: 0 0 12px rgba(245, 179, 66, 0.55) !important;
+}
+
+.boss-encounter-tracker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(224, 159, 62, 0.55);
+  background: rgba(224, 159, 62, 0.18);
+  color: #ffd995;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boss-encounter-tracker-btn:hover {
+  background: rgba(224, 159, 62, 0.32);
+  color: #ffffff;
+}
+
+.boss-encounter-launch-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 2px;
+}
+
+.boss-encounter-launch-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e09f3e;
+  flex-shrink: 0;
+}
+
+.boss-encounter-launch-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.boss-encounter-launch-sub {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.boss-encounter-launch-hint {
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.boss-encounter-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.boss-encounter-picker-note {
+  margin: 0 0 4px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.boss-encounter-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(15, 17, 25, 0.85);
+}
+
+.boss-encounter-picker-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.boss-encounter-picker-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #e09f3e;
+  flex-shrink: 0;
+}
+
+.boss-encounter-picker-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.boss-encounter-picker-meta {
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.boss-encounter-picker-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   7. Interactive Canvas Token Placer HUD (#boss-encounter-placer-hud)
+   ========================================================================== */
+
+#boss-encounter-placer-hud,
+.boss-encounter-placer-hud {
+  position: fixed;
+  top: 64px;
+  left: calc(50% - 150px);
+  transform: translateX(-50%);
+  z-index: 10020;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(760px, calc(100vw - 380px));
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  background: var(--be-bg-panel);
+  border: 1px solid var(--be-border-strong);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.78), 0 0 24px var(--be-accent-glow);
+  backdrop-filter: blur(8px);
+  animation: boss-encounter-placer-in 0.22s ease-out;
+}
+
+@media (max-width: 1100px) {
+  #boss-encounter-placer-hud,
+  .boss-encounter-placer-hud {
+    left: calc(50% - 140px);
+    max-width: calc(100vw - 350px);
+  }
+}
+
+#boss-encounter-placer-hud img,
+.boss-encounter-placer-portrait {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--be-accent);
+  box-shadow: 0 0 10px var(--be-accent-glow);
+  background: #120e10;
+}
+
+.boss-encounter-placer-body,
+.boss-encounter-placer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  min-width: 0;
+}
+
+.boss-encounter-placer-title {
+  font-family: var(--be-font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--be-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boss-encounter-placer-hints,
+.boss-encounter-placer-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--be-text-muted);
+}
+
+.boss-encounter-placer-pill,
+#boss-encounter-placer-hud kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--be-border);
+  color: var(--be-accent);
+  font-family: var(--be-font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#boss-encounter-placer-hud button,
+.boss-encounter-placer-cancel {
+  flex-shrink: 0;
+  margin-left: 0.25rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(238, 92, 92, 0.55);
+  background: rgba(132, 26, 26, 0.85);
+  color: #ffecec;
+  font-family: var(--be-font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+#boss-encounter-placer-hud button:hover,
+.boss-encounter-placer-cancel:hover {
+  border-color: rgba(255, 130, 130, 0.85);
+  box-shadow: 0 0 12px rgba(220, 68, 68, 0.45);
+  transform: translateY(-1px);
+}
+
+@keyframes boss-encounter-placer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.boss-encounter-photosensitive#boss-encounter-placer-hud,
+.boss-encounter-photosensitive .boss-encounter-placer-hud,
+.boss-encounter-photosensitive #boss-encounter-placer-hud button,
+.boss-encounter-photosensitive .boss-encounter-placer-cancel {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #boss-encounter-placer-hud,
+  .boss-encounter-placer-hud,
+  #boss-encounter-placer-hud button,
+  .boss-encounter-placer-cancel {
+    animation: none !important;
+    transition: none !important;
+  }
+}

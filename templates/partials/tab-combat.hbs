@@ -1,0 +1,182 @@
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Combat.InitTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Combat.InitDesc"}}</p>
+    </div>
+  </div>
+
+  <div class="boss-encounter-field">
+    <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.InitiativeMode"}}</label>
+    <select class="boss-encounter-select" data-bind="combat.initiativeMode">
+      {{#each initiativeModes}}
+        <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+      {{/each}}
+    </select>
+    <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.InitHint"}}</div>
+  </div>
+
+  <div class="boss-encounter-grid-3">
+    <label class="boss-encounter-field-row">
+      <div>
+        <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.ShowInitiativeHandoff"}}</div>
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.ShowHandoffHint"}}</div>
+      </div>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="combat.showInitiativeHandoff" {{#if encounter.combat.showInitiativeHandoff}}checked{{/if}} />
+    </label>
+
+    <label class="boss-encounter-field-row">
+      <div>
+        <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PublicMonsterRolls"}}</div>
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.PublicRollsHint"}}</div>
+      </div>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="combat.publicMonsterRolls" {{#if encounter.combat.publicMonsterRolls}}checked{{/if}} />
+    </label>
+
+    <label class="boss-encounter-field-row">
+      <div>
+        <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.UseDiceSoNice"}}</div>
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.DiceSoNiceHint"}}</div>
+      </div>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="combat.useDiceSoNice" {{#if encounter.combat.useDiceSoNice}}checked{{/if}} />
+    </label>
+  </div>
+</div>
+
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Combat.NpcTokensTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Combat.NpcTokensDesc"}}</p>
+    </div>
+    <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="syncSelectedNpcTokens">
+      <i class="fa-solid fa-object-group"></i> {{localize "BOSS_ENCOUNTER.Editor.Combat.UseSelection"}}
+    </button>
+  </div>
+
+  {{#if sceneTokens.npcs.length}}
+    <div class="boss-encounter-token-list">
+      {{#each sceneTokens.npcs}}
+        <label class="boss-encounter-token-item">
+          <div class="boss-encounter-token-meta">
+            <img class="boss-encounter-token-img" src="{{this.img}}" alt="{{this.name}}" />
+            <span>{{this.name}}</span>
+            {{#if this.hidden}}<span class="boss-encounter-tag is-hidden">{{localize "BOSS_ENCOUNTER.Editor.Combat.HiddenTag"}}</span>{{/if}}
+          </div>
+          <input type="checkbox" class="boss-encounter-checkbox" data-action="toggleNpcToken" data-token-id="{{this.id}}" {{#if this.selected}}checked{{/if}} />
+        </label>
+      {{/each}}
+    </div>
+  {{else}}
+    <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.NoNpcsHint"}}</div>
+  {{/if}}
+</div>
+
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Combat.ReinforcementsTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Combat.ReinforcementsDesc"}}</p>
+    </div>
+    <button type="button" class="boss-encounter-btn boss-encounter-btn-sm boss-encounter-btn-primary" data-action="addReinforcementGroup">
+      <i class="fa-solid fa-plus"></i> {{localize "BOSS_ENCOUNTER.Editor.Combat.AddWave"}}
+    </button>
+  </div>
+
+  {{#if reinforcementGroups.length}}
+    {{#each reinforcementGroups}}
+      <div class="boss-encounter-phase-card">
+        <div class="boss-encounter-phase-head">
+          <div style="display: flex; align-items: center; gap: 8px; flex: 1;">
+            <input type="text" class="boss-encounter-input" data-reinforcement-index="{{this.index}}" data-reinforcement-field="name" value="{{this.name}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Combat.WavePlaceholder'}}" />
+            {{#if this.revealed}}<span class="boss-encounter-tag">{{localize "BOSS_ENCOUNTER.Editor.Combat.RevealedTag"}}</span>{{/if}}
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="bindReinforcementTokens" data-index="{{this.index}}">
+              <i class="fa-solid fa-link"></i> {{localize "BOSS_ENCOUNTER.Editor.Combat.BindHidden"}}
+            </button>
+            <button type="button" class="boss-encounter-btn boss-encounter-btn-sm boss-encounter-btn-danger" data-action="removeReinforcementGroup" data-index="{{this.index}}">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.BoundTokens"}} ({{this.tokenIds.length}}): {{this.tokenSummary}}</div>
+
+        {{#if ../sceneTokens.hidden.length}}
+          <div class="boss-encounter-token-list">
+            {{#each this.availableHidden}}
+              <label class="boss-encounter-token-item">
+                <div class="boss-encounter-token-meta">
+                  <img class="boss-encounter-token-img" src="{{this.img}}" alt="{{this.name}}" />
+                  <span>{{this.name}}</span>
+                  <span class="boss-encounter-tag is-hidden">{{localize "BOSS_ENCOUNTER.Editor.Combat.HiddenTag"}}</span>
+                </div>
+                <input type="checkbox" class="boss-encounter-checkbox" data-action="toggleReinforcementToken" data-index="{{../index}}" data-token-id="{{this.id}}" {{#if this.bound}}checked{{/if}} />
+              </label>
+            {{/each}}
+          </div>
+        {{/if}}
+      </div>
+    {{/each}}
+  {{else}}
+    <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.NoReinforcements"}}</div>
+  {{/if}}
+</div>
+
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Combat.TriggersTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Combat.TriggersDesc"}}</p>
+    </div>
+    <button type="button" class="boss-encounter-btn boss-encounter-btn-sm boss-encounter-btn-primary" data-action="createTriggerMacro">
+      <i class="fa-solid fa-bolt"></i> {{localize "BOSS_ENCOUNTER.Editor.Combat.CreateMacro"}}
+    </button>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <label class="boss-encounter-field-row">
+      <div>
+        <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Combat.OnCombatStart"}}</div>
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.OnCombatStartHint"}}</div>
+      </div>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="triggers.onCombatStart" {{#if encounter.triggers.onCombatStart}}checked{{/if}} />
+    </label>
+
+    <label class="boss-encounter-field-row">
+      <div>
+        <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Combat.AutoStartCombat"}}</div>
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.AutoStartCombatHint"}}</div>
+      </div>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="triggers.autoStartFoundryCombat" {{#if encounter.triggers.autoStartFoundryCombat}}checked{{/if}} />
+    </label>
+
+    <label class="boss-encounter-field-row">
+      <div>
+        <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Combat.OnTokenReveal"}}</div>
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.OnTokenRevealHint"}}</div>
+      </div>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="triggers.onTokenReveal" {{#if encounter.triggers.onTokenReveal}}checked{{/if}} />
+    </label>
+
+    <label class="boss-encounter-field-row">
+      <div>
+        <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Combat.OnFirstDamage"}}</div>
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.OnFirstDamageHint"}}</div>
+      </div>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="triggers.onFirstDamage" {{#if encounter.triggers.onFirstDamage}}checked{{/if}} />
+    </label>
+  </div>
+
+  <div class="boss-encounter-field">
+    <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Combat.SceneRegion"}}</label>
+    <select class="boss-encounter-select" data-bind="triggers.sceneRegionId">
+      <option value="">{{localize "BOSS_ENCOUNTER.Editor.Combat.NoRegion"}}</option>
+      {{#each sceneRegions}}
+        <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+      {{/each}}
+    </select>
+    <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Combat.SceneRegionHint"}}</div>
+  </div>
+</div>

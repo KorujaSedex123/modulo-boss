@@ -1,0 +1,128 @@
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Look.ThemeTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Look.ThemeDesc"}}</p>
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="exportVisualProfile">
+        <i class="fa-solid fa-file-export"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.ExportVisual"}}
+      </button>
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="importVisualProfile">
+        <i class="fa-solid fa-file-import"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.ImportVisual"}}
+      </button>
+    </div>
+  </div>
+
+  <div class="boss-encounter-option-cards">
+    {{#each themes}}
+      <button type="button" class="boss-encounter-option-card {{#if this.isActive}}is-selected{{/if}}" data-action="selectTheme" data-theme="{{this.id}}">
+        <div style="display: flex; align-items: center; gap: 7px;">
+          <span class="boss-encounter-swatch boss-encounter-swatch-{{this.id}}"></span>
+          <span class="boss-encounter-option-card-title">{{this.label}}</span>
+        </div>
+        <span class="boss-encounter-option-card-sub">{{this.description}}</span>
+      </button>
+    {{/each}}
+  </div>
+</div>
+
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Look.LayoutTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Look.LayoutDesc"}}</p>
+    </div>
+  </div>
+
+  <div class="boss-encounter-option-cards">
+    {{#each layouts}}
+      <button type="button" class="boss-encounter-option-card {{#if this.isActive}}is-selected{{/if}}" data-action="selectLayout" data-layout="{{this.id}}">
+        <span class="boss-encounter-option-card-title">{{this.label}}</span>
+        <span class="boss-encounter-option-card-sub">{{this.description}}</span>
+      </button>
+    {{/each}}
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.ArtPath"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="look.artPath" value="{{encounter.look.artPath}}" placeholder="icons/svg/mystery-man.svg" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="look.artPath" data-type="image">
+          <i class="fa-solid fa-folder-open"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.BackgroundPath"}}</label>
+      <div class="boss-encounter-file-row">
+        <input type="text" class="boss-encounter-input" data-bind="look.backgroundPath" value="{{encounter.look.backgroundPath}}" placeholder="assets/bg.webp" />
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="pickFile" data-target="look.backgroundPath" data-type="image">
+          <i class="fa-solid fa-folder-open"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-3">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.ShaderEffect"}}</label>
+      <select class="boss-encounter-select" data-bind="look.shaderEffect">
+        <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+        {{#each lookShaderOptions}}
+          <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}} ({{this.category}})</option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.EffectIntensity"}}</label>
+      <div class="boss-encounter-range-row">
+        <input type="range" min="0" max="2" step="0.05" data-bind="look.effectIntensity" data-type="number" value="{{encounter.look.effectIntensity}}" />
+        <span class="boss-encounter-range-val" data-range-display="look.effectIntensity">{{encounter.look.effectIntensity}}</span>
+      </div>
+    </div>
+
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.ScreenShake"}}</label>
+      <select class="boss-encounter-select" data-bind="look.screenShake">
+        {{#each shakeLevels}}
+          <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+  </div>
+
+  <label class="boss-encounter-field-row">
+    <div>
+      <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.StartLight"}}</div>
+      <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Look.StartLightHint"}}</div>
+    </div>
+    <input type="checkbox" class="boss-encounter-checkbox" data-bind="look.startLight" {{#if encounter.look.startLight}}checked{{/if}} />
+  </label>
+</div>
+
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Look.PreviewTitle"}}</h4>
+    <span class="boss-encounter-tag">{{encounter.look.theme}} · {{encounter.look.layout}}</span>
+  </div>
+
+  <div class="boss-encounter-mini-preview boss-encounter-theme-{{encounter.look.theme}} {{#if encounter.look.startLight}}is-light{{/if}}" data-layout="{{encounter.look.layout}}" data-preview-card>
+    <div class="boss-encounter-mini-preview-bg" data-preview-bg {{#if encounter.look.backgroundPath}}style="background-image: url('{{encounter.look.backgroundPath}}');"{{/if}}></div>
+    <div class="boss-encounter-mini-preview-content">
+      {{#if encounter.look.artPath}}
+        <img class="boss-encounter-mini-preview-art" data-preview-art src="{{encounter.look.artPath}}" alt="{{localize 'BOSS_ENCOUNTER.Editor.Fields.ArtPath'}}" />
+      {{else}}
+        <img class="boss-encounter-mini-preview-art" data-preview-art src="icons/svg/skull.svg" alt="{{localize 'BOSS_ENCOUNTER.Editor.Fields.ArtPath'}}" />
+      {{/if}}
+      <div>
+        <div class="boss-encounter-mini-preview-sub" data-preview-subtitle>{{#if encounter.narrative.subtitle}}{{encounter.narrative.subtitle}}{{else}}{{localize "BOSS_ENCOUNTER.Editor.Look.DefaultSubtitle"}}{{/if}}</div>
+        <div class="boss-encounter-mini-preview-title" data-preview-title>{{#if encounter.narrative.title}}{{encounter.narrative.title}}{{else}}{{encounter.name}}{{/if}}</div>
+        <div class="boss-encounter-mini-preview-quote" data-preview-quote>{{#if encounter.narrative.introQuote}}"{{encounter.narrative.introQuote}}"{{/if}}</div>
+      </div>
+    </div>
+  </div>
+</div>

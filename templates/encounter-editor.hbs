@@ -1,0 +1,319 @@
+<div class="boss-encounter-editor-shell">
+  <!-- COLUMN 1: LEFT NAVIGATION SIDEBAR -->
+  <aside class="boss-encounter-sidebar-left">
+    <div class="boss-encounter-brand">
+      <div class="boss-encounter-brand-icon">
+        <i class="fa-solid fa-crown"></i>
+      </div>
+      <div>
+        <div class="boss-encounter-brand-title">{{localize "BOSS_ENCOUNTER.ModuleTitle"}}</div>
+        <div class="boss-encounter-brand-sub">{{localize "BOSS_ENCOUNTER.Editor.BrandSubtitle"}}</div>
+      </div>
+    </div>
+
+    <div class="boss-encounter-nav">
+      <!-- LIBRARY -->
+      <div>
+        <div class="boss-encounter-nav-section-title">{{localize "BOSS_ENCOUNTER.Editor.Sidebar.Library"}}</div>
+        <div class="boss-encounter-nav-list">
+          {{#if encounters.length}}
+            {{#each encounters}}
+              <div class="boss-encounter-enc-item {{#if this.isSelected}}is-selected{{/if}}" data-encounter-id="{{this.id}}">
+                <button type="button" class="boss-encounter-enc-select" data-action="selectEncounter" data-id="{{this.id}}">
+                  <span class="boss-encounter-status-dot {{#if this.published}}is-published{{/if}}"></span>
+                  <span class="boss-encounter-enc-name" title="{{this.name}}">{{this.name}}</span>
+                </button>
+                <div class="boss-encounter-enc-actions">
+                  <button type="button" class="boss-encounter-icon-btn" data-action="duplicateEncounter" data-id="{{this.id}}" title="{{localize 'BOSS_ENCOUNTER.Editor.TopBar.Duplicate'}}">
+                    <i class="fa-regular fa-copy"></i>
+                  </button>
+                  <button type="button" class="boss-encounter-icon-btn is-danger" data-action="deleteEncounter" data-id="{{this.id}}" title="{{localize 'BOSS_ENCOUNTER.Editor.TopBar.Delete'}}">
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+            {{/each}}
+          {{else}}
+            <div class="boss-encounter-hint" style="padding: 4px 8px;">{{localize "BOSS_ENCOUNTER.Editor.Sidebar.NoEncounters"}}</div>
+          {{/if}}
+        </div>
+      </div>
+
+      <!-- TEMPLATES -->
+      <div>
+        <div class="boss-encounter-nav-section-title">{{localize "BOSS_ENCOUNTER.Editor.Sidebar.Templates"}}</div>
+        <div class="boss-encounter-nav-list">
+          {{#each templates}}
+            <button type="button" class="boss-encounter-template-pill" data-action="createFromTemplate" data-template-id="{{this.id}}">
+              <span><i class="fa-solid {{this.icon}}"></i> {{this.name}}</span>
+              <span class="boss-encounter-template-tag">{{this.theme}}</span>
+            </button>
+          {{/each}}
+        </div>
+      </div>
+
+      <!-- CUSTOMIZATION -->
+      <div>
+        <div class="boss-encounter-nav-section-title">{{localize "BOSS_ENCOUNTER.Editor.Sidebar.Customization"}}</div>
+        <div class="boss-encounter-theme-chips">
+          {{#each themes}}
+            <button type="button" class="boss-encounter-theme-chip {{#if this.isActive}}is-active{{/if}}" data-action="quickTheme" data-theme="{{this.id}}">
+              <span class="boss-encounter-swatch boss-encounter-swatch-{{this.id}}"></span>
+              <span>{{this.label}}</span>
+            </button>
+          {{/each}}
+        </div>
+        <div class="boss-encounter-nav-list" style="margin-top: 6px;">
+          <button type="button" class="boss-encounter-nav-btn" data-action="exportVisualProfile" {{#unless hasEncounter}}disabled{{/unless}}>
+            <i class="fa-solid fa-swatchbook"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.ExportVisual"}}
+          </button>
+          <button type="button" class="boss-encounter-nav-btn" data-action="importVisualProfile" {{#unless hasEncounter}}disabled{{/unless}}>
+            <i class="fa-solid fa-wand-magic-sparkles"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.ImportVisual"}}
+          </button>
+          <button type="button" class="boss-encounter-nav-btn" data-action="openGmPanel">
+            <i class="fa-solid fa-clapperboard"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.BattleDirector"}}
+          </button>
+        </div>
+      </div>
+
+      <!-- TOOLS -->
+      <div>
+        <div class="boss-encounter-nav-section-title">{{localize "BOSS_ENCOUNTER.Editor.Sidebar.Tools"}}</div>
+        <div class="boss-encounter-nav-list">
+          <button type="button" class="boss-encounter-nav-btn" data-action="importJson">
+            <i class="fa-solid fa-file-import"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.ImportJson"}}
+          </button>
+          <button type="button" class="boss-encounter-nav-btn" data-action="exportJson" {{#unless hasEncounter}}disabled{{/unless}}>
+            <i class="fa-solid fa-file-export"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.ExportJson"}}
+          </button>
+          <div class="boss-encounter-system-box">
+            <div><strong>{{localize "BOSS_ENCOUNTER.Editor.Sidebar.System"}}:</strong> {{systemInfo.id}}</div>
+            <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Sidebar.HpPathLabel"}} <code>{{systemInfo.customHpPathLabel}}</code></div>
+            <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="configureHpPath">
+              <i class="fa-solid fa-heart-pulse"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.SetCustomHpPath"}}
+            </button>
+          </div>
+          <button type="button" class="boss-encounter-nav-btn" data-action="openModuleSettings">
+            <i class="fa-solid fa-gear"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.Settings"}}
+          </button>
+          <button type="button" class="boss-encounter-nav-btn is-danger" data-action="stopAllAudio">
+            <i class="fa-solid fa-volume-xmark"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.StopAudio"}}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="boss-encounter-sidebar-footer">
+      <button type="button" class="boss-encounter-btn boss-encounter-btn-primary boss-encounter-btn-full" data-action="createEncounter">
+        <i class="fa-solid fa-crown"></i> {{localize "BOSS_ENCOUNTER.Editor.Sidebar.CreateNew"}}
+      </button>
+    </div>
+  </aside>
+
+  <!-- COLUMN 2: CENTER MAIN EDITOR -->
+  <main class="boss-encounter-main">
+    {{#if hasEncounter}}
+      <header class="boss-encounter-topbar">
+        <input
+          type="text"
+          class="boss-encounter-title-input"
+          name="name"
+          value="{{encounter.name}}"
+          placeholder="{{localize 'BOSS_ENCOUNTER.Editor.TopBar.NamePlaceholder'}}"
+          data-bind="name"
+        />
+        <div class="boss-encounter-topbar-actions">
+          <button type="button" class="boss-encounter-btn" data-action="applyBossProfile" title="{{localize 'BOSS_ENCOUNTER.Editor.TopBar.ApplyBossProfileTitle'}}">
+            <i class="fa-solid fa-crosshairs"></i> {{localize "BOSS_ENCOUNTER.Editor.TopBar.ApplyBossProfile"}}
+          </button>
+          <button type="button" class="boss-encounter-btn" data-action="previewEncounter">
+            <i class="fa-solid fa-eye"></i> {{localize "BOSS_ENCOUNTER.Editor.TopBar.PreviewOnly"}}
+          </button>
+          <button type="button" class="boss-encounter-btn boss-encounter-btn-primary" data-action="saveEncounter">
+            <i class="fa-solid fa-floppy-disk"></i> {{localize "BOSS_ENCOUNTER.Editor.TopBar.Save"}}
+          </button>
+        </div>
+      </header>
+
+      <div class="boss-encounter-boss-bar">
+        <div class="boss-encounter-boss-preview">
+          <img class="boss-encounter-boss-avatar" src="{{bossPicker.linkedBossPreview.img}}" alt="{{bossPicker.linkedBossPreview.name}}" />
+          <div class="boss-encounter-boss-meta">
+            <div class="boss-encounter-boss-meta-title">
+              <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.BossBar.LinkedLabel"}}</span>
+              <strong>{{bossPicker.linkedBossPreview.name}}</strong>
+              {{#if bossPicker.linkedBossPreview.onScene}}
+                <span class="boss-encounter-tag is-published">{{localize "BOSS_ENCOUNTER.Editor.BossBar.OnScene"}}</span>
+              {{/if}}
+            </div>
+            <div class="boss-encounter-hint">{{bossPicker.linkedBossPreview.hpText}} · {{localize "BOSS_ENCOUNTER.Editor.BossBar.DragHint"}}</div>
+          </div>
+        </div>
+        <div class="boss-encounter-boss-select-wrap">
+          <select class="boss-encounter-select" data-action="selectBossTarget">
+            <option value="">{{localize "BOSS_ENCOUNTER.Editor.BossBar.SelectPlaceholder"}}</option>
+            {{#if bossPicker.sceneBossOptions.length}}
+              <optgroup label="{{localize 'BOSS_ENCOUNTER.Editor.BossBar.SceneTokensGroup'}}">
+                {{#each bossPicker.sceneBossOptions}}
+                  <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+                {{/each}}
+              </optgroup>
+            {{/if}}
+            {{#if bossPicker.worldActorOptions.length}}
+              <optgroup label="{{localize 'BOSS_ENCOUNTER.Editor.BossBar.WorldActorsGroup'}}">
+                {{#each bossPicker.worldActorOptions}}
+                  <option value="{{this.value}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+                {{/each}}
+              </optgroup>
+            {{/if}}
+          </select>
+        </div>
+      </div>
+
+      <nav class="boss-encounter-tabs" role="tablist">
+        {{#each tabs}}
+          <button
+            type="button"
+            role="tab"
+            class="boss-encounter-tab-btn {{#if this.isActive}}is-active{{/if}}"
+            data-action="switchTab"
+            data-tab="{{this.id}}"
+          >
+            <span class="boss-encounter-tab-num">{{this.num}}</span>
+            <span>{{this.label}}</span>
+          </button>
+        {{/each}}
+      </nav>
+
+      <div class="boss-encounter-editor-scroll">
+        <section class="boss-encounter-tab-panel {{#if activeTabMap.look}}is-active{{/if}}" data-tab-panel="look">
+          {{> "modules/boss-encounter/templates/partials/tab-look.hbs"}}
+        </section>
+        <section class="boss-encounter-tab-panel {{#if activeTabMap.narrative}}is-active{{/if}}" data-tab-panel="narrative">
+          {{> "modules/boss-encounter/templates/partials/tab-narrative.hbs"}}
+        </section>
+        <section class="boss-encounter-tab-panel {{#if activeTabMap.effects}}is-active{{/if}}" data-tab-panel="effects">
+          {{> "modules/boss-encounter/templates/partials/tab-effects.hbs"}}
+        </section>
+        <section class="boss-encounter-tab-panel {{#if activeTabMap.audio}}is-active{{/if}}" data-tab-panel="audio">
+          {{> "modules/boss-encounter/templates/partials/tab-audio.hbs"}}
+        </section>
+        <section class="boss-encounter-tab-panel {{#if activeTabMap.timing}}is-active{{/if}}" data-tab-panel="timing">
+          {{> "modules/boss-encounter/templates/partials/tab-timing.hbs"}}
+        </section>
+        <section class="boss-encounter-tab-panel {{#if activeTabMap.combat}}is-active{{/if}}" data-tab-panel="combat">
+          {{> "modules/boss-encounter/templates/partials/tab-combat.hbs"}}
+        </section>
+        <section class="boss-encounter-tab-panel {{#if activeTabMap.phases}}is-active{{/if}}" data-tab-panel="phases">
+          {{> "modules/boss-encounter/templates/partials/tab-phases.hbs"}}
+        </section>
+      </div>
+    {{else}}
+      <div class="boss-encounter-empty-state">
+        <div class="boss-encounter-empty-icon"><i class="fa-solid fa-crown"></i></div>
+        <h3>{{localize "BOSS_ENCOUNTER.Editor.EmptyState.Title"}}</h3>
+        <p>{{localize "BOSS_ENCOUNTER.Editor.EmptyState.Desc"}}</p>
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-primary" data-action="createEncounter">
+          <i class="fa-solid fa-crown"></i> {{localize "BOSS_ENCOUNTER.Editor.EmptyState.Button"}}
+        </button>
+      </div>
+    {{/if}}
+  </main>
+
+  <!-- COLUMN 3: RIGHT SUMMARY SIDEBAR -->
+  <aside class="boss-encounter-sidebar-right">
+    <div class="boss-encounter-summary-scroll">
+      <div class="boss-encounter-summary-header">
+        <h3 class="boss-encounter-summary-heading">{{localize "BOSS_ENCOUNTER.Editor.Summary.Heading"}}</h3>
+        {{#if hasEncounter}}
+          <span class="boss-encounter-badge {{#if encounter.published}}is-published{{else}}is-draft{{/if}}">
+            {{#if encounter.published}}{{localize "BOSS_ENCOUNTER.Editor.Summary.StatusPublished"}}{{else}}{{localize "BOSS_ENCOUNTER.Editor.Summary.StatusDraft"}}{{/if}}
+          </span>
+        {{/if}}
+      </div>
+
+      {{#if hasEncounter}}
+        <div class="boss-encounter-summary-stats">
+          <div class="boss-encounter-stat-row">
+            <span class="boss-encounter-stat-label">{{localize "BOSS_ENCOUNTER.Editor.Summary.Scene"}}</span>
+            <span class="boss-encounter-stat-value" title="{{summary.sceneName}}">{{summary.sceneName}}</span>
+          </div>
+          <div class="boss-encounter-stat-row">
+            <span class="boss-encounter-stat-label">{{localize "BOSS_ENCOUNTER.Editor.Summary.Boss"}}</span>
+            <span class="boss-encounter-stat-value" title="{{summary.bossName}}">{{summary.bossName}}</span>
+          </div>
+          <div class="boss-encounter-stat-row">
+            <span class="boss-encounter-stat-label">{{localize "BOSS_ENCOUNTER.Editor.Summary.PhasesCount"}}</span>
+            <span class="boss-encounter-stat-value">{{summary.phasesCount}}{{#if encounter.barAndPhases.mythic.enabled}} + {{localize "BOSS_ENCOUNTER.Editor.Phases.MythicBadge"}}{{/if}}</span>
+          </div>
+          <div class="boss-encounter-stat-row">
+            <span class="boss-encounter-stat-label">{{localize "BOSS_ENCOUNTER.Editor.Summary.AudioCount"}}</span>
+            <span class="boss-encounter-stat-value">{{summary.audioCount}} / 5</span>
+          </div>
+          <div class="boss-encounter-stat-row">
+            <span class="boss-encounter-stat-label">{{localize "BOSS_ENCOUNTER.Editor.Summary.Initiative"}}</span>
+            <span class="boss-encounter-stat-value">{{encounter.combat.initiativeMode}}</span>
+          </div>
+        </div>
+
+        <div class="boss-encounter-validation-box">
+          <div class="boss-encounter-card-header" style="padding-bottom: 6px;">
+            <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Summary.ValidationHeading"}}</span>
+            <button type="button" class="boss-encounter-btn boss-encounter-btn-sm" data-action="checkMedia">
+              <i class="fa-solid fa-magnifying-glass"></i> {{localize "BOSS_ENCOUNTER.Editor.Summary.CheckMedia"}}
+            </button>
+          </div>
+
+          <div class="boss-encounter-check-item {{#if summary.sceneAndBossLinked}}is-ok{{else}}is-err{{/if}}">
+            <i class="fa-solid {{#if summary.sceneAndBossLinked}}fa-circle-check{{else}}fa-triangle-exclamation{{/if}}"></i>
+            <span>{{localize "BOSS_ENCOUNTER.Editor.Summary.RequiredLinked"}}</span>
+          </div>
+
+          {{#each validation.errors}}
+            <div class="boss-encounter-check-item is-err">
+              <i class="fa-solid fa-circle-xmark"></i>
+              <span>{{this}}</span>
+            </div>
+          {{/each}}
+
+          {{#each validation.warnings}}
+            <div class="boss-encounter-check-item is-warn">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span>{{this}}</span>
+            </div>
+          {{/each}}
+
+          {{#if mediaChecks.length}}
+            <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; display: flex; flex-direction: column; gap: 5px;">
+              {{#each mediaChecks}}
+                <div class="boss-encounter-check-item {{#if this.ok}}is-ok{{else}}is-warn{{/if}}">
+                  <i class="fa-solid {{#if this.ok}}fa-check{{else}}fa-triangle-exclamation{{/if}}"></i>
+                  <span><strong>{{this.label}}:</strong> {{this.message}}</span>
+                </div>
+              {{/each}}
+            </div>
+          {{/if}}
+        </div>
+      {{else}}
+        <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Summary.EmptyHint"}}</div>
+      {{/if}}
+    </div>
+
+    {{#if hasEncounter}}
+      <div class="boss-encounter-summary-actions">
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-success boss-encounter-btn-full" data-action="publishEncounter">
+          <i class="fa-solid fa-swords"></i> {{localize "BOSS_ENCOUNTER.Editor.Summary.PublishAndStart"}}
+        </button>
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-primary boss-encounter-btn-full" data-action="launchWithPlacement">
+          <i class="fa-solid fa-crosshairs"></i> {{localize "BOSS_ENCOUNTER.Editor.Summary.LaunchWithPlacement"}}
+        </button>
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-full" data-action="previewEncounter">
+          <i class="fa-solid fa-eye"></i> {{localize "BOSS_ENCOUNTER.Editor.TopBar.PreviewOnly"}}
+        </button>
+        <button type="button" class="boss-encounter-btn boss-encounter-btn-full" data-action="openGmPanel">
+          <i class="fa-solid fa-sliders"></i> {{localize "BOSS_ENCOUNTER.Editor.Summary.OpenGmPanel"}}
+        </button>
+      </div>
+    {{/if}}
+  </aside>
+</div>

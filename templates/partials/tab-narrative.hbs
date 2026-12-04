@@ -1,0 +1,54 @@
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Narrative.IntroTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Narrative.IntroDesc"}}</p>
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.Title"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="narrative.title" value="{{encounter.narrative.title}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Narrative.TitlePlaceholder'}}" />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.Subtitle"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="narrative.subtitle" value="{{encounter.narrative.subtitle}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Narrative.SubtitlePlaceholder'}}" />
+    </div>
+  </div>
+
+  <div class="boss-encounter-field">
+    <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.IntroQuote"}}</label>
+    <textarea class="boss-encounter-textarea" rows="3" data-bind="narrative.introQuote" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Narrative.QuotePlaceholder'}}">{{encounter.narrative.introQuote}}</textarea>
+  </div>
+</div>
+
+<div class="boss-encounter-grid-2">
+  <div class="boss-encounter-card">
+    <div class="boss-encounter-card-header">
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Narrative.VictoryHeading"}}</h4>
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.VictoryTitle"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="narrative.victoryTitle" value="{{encounter.narrative.victoryTitle}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Narrative.VictoryTitlePlaceholder'}}" />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.VictorySubtitle"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="narrative.victorySubtitle" value="{{encounter.narrative.victorySubtitle}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Narrative.VictorySubPlaceholder'}}" />
+    </div>
+  </div>
+
+  <div class="boss-encounter-card">
+    <div class="boss-encounter-card-header">
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Narrative.DefeatHeading"}}</h4>
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.DefeatTitle"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="narrative.defeatTitle" value="{{encounter.narrative.defeatTitle}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Narrative.DefeatTitlePlaceholder'}}" />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.DefeatSubtitle"}}</label>
+      <input type="text" class="boss-encounter-input" data-bind="narrative.defeatSubtitle" value="{{encounter.narrative.defeatSubtitle}}" placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Narrative.DefeatSubPlaceholder'}}" />
+    </div>
+  </div>
+</div>

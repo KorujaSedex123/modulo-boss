@@ -1,0 +1,48 @@
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Timing.Title"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Timing.Desc"}}</p>
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-3">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.IntroDurationMs"}}</label>
+      <input type="number" min="0" max="30000" step="250" class="boss-encounter-input" data-bind="timing.introDurationMs" data-type="number" value="{{encounter.timing.introDurationMs}}" />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseBannerMs"}}</label>
+      <input type="number" min="500" max="15000" step="250" class="boss-encounter-input" data-bind="timing.phaseBannerMs" data-type="number" value="{{encounter.timing.phaseBannerMs}}" />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.EndingDurationMs"}}</label>
+      <input type="number" min="1000" max="30000" step="250" class="boss-encounter-input" data-bind="timing.endingDurationMs" data-type="number" value="{{encounter.timing.endingDurationMs}}" />
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PlacementMode"}}</label>
+      <select class="boss-encounter-select" data-bind="timing.placementMode">
+        {{#each placementModes}}
+          <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+        {{/each}}
+      </select>
+      <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Timing.PlacementHint"}}</div>
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.RevealDelayMs"}}</label>
+      <input type="number" min="0" max="5000" step="50" class="boss-encounter-input" data-bind="timing.revealDelayMs" data-type="number" value="{{encounter.timing.revealDelayMs}}" />
+      <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Timing.RevealDelayHint"}}</div>
+    </div>
+  </div>
+
+  <label class="boss-encounter-field-row">
+    <div>
+      <div class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.AutoRevealToken"}}</div>
+      <div class="boss-encounter-hint">{{localize "BOSS_ENCOUNTER.Editor.Timing.AutoRevealHint"}}</div>
+    </div>
+    <input type="checkbox" class="boss-encounter-checkbox" data-bind="timing.autoRevealToken" {{#if encounter.timing.autoRevealToken}}checked{{/if}} />
+  </label>
+</div>
