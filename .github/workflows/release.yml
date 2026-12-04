@@ -1,31 +1,45 @@
 name: Release Foundry Module
 
 on:
+  push:
+    tags:
+      - "v*"
   release:
     types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v1.0.0) to build and upload assets to"
+        description: "Release tag (e.g. v1.0.0) to package and publish"
         required: true
         type: string
+      prerelease:
+        description: "Mark GitHub Release as prerelease"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  build-and-upload:
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Validate JSON manifests & translations
+      - name: Validate JSON manifests & i18n key parity
         run: |
           node -e '
             const fs = require("fs");
@@ -33,6 +47,21 @@ jobs:
               JSON.parse(fs.readFileSync(f, "utf8"));
               console.log("Valid JSON:", f);
             }
+            const flatten = (obj, prefix = "") =>
+              Object.entries(obj).flatMap(([k, v]) =>
+                v && typeof v === "object" && !Array.isArray(v)
+                  ? flatten(v, prefix ? `${prefix}.${k}` : k)
+                  : [prefix ? `${prefix}.${k}` : k]
+              );
+            const enKeys = new Set(flatten(JSON.parse(fs.readFileSync("lang/en.json", "utf8"))));
+            const ptKeys = new Set(flatten(JSON.parse(fs.readFileSync("lang/pt-BR.json", "utf8"))));
+            const missingInPt = [...enKeys].filter((k) => !ptKeys.has(k));
+            const missingInEn = [...ptKeys].filter((k) => !enKeys.has(k));
+            if (missingInPt.length || missingInEn.length) {
+              console.error("i18n mismatch:", { missingInPt, missingInEn });
+              process.exit(1);
+            }
+            console.log(`i18n parity OK: ${enKeys.size} keys`);
           '
 
       - name: Syntax check ES modules
@@ -44,12 +73,61 @@ jobs:
 
       - name: Package Foundry release assets (module.json + boss-encounter.zip)
         env:
-          INPUT_VERSION: ${{ inputs.tag }}
+          INPUT_VERSION: ${{ inputs.tag || github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: node tools/package-release.mjs
 
-      - name: Upload assets to GitHub Release
+      - name: Verify packaged module.json and zip contents
+        env:
+          INPUT_VERSION: ${{ inputs.tag || github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const assert = require("node:assert/strict");
+            const expectedVersion = (process.env.INPUT_VERSION || "").replace(/^v/i, "").trim();
+            const repo = process.env.GITHUB_REPOSITORY;
+            const manifest = JSON.parse(fs.readFileSync("dist/module.json", "utf8"));
+            assert.equal(manifest.version, expectedVersion);
+            assert.equal(manifest.manifest, `https://github.com/${repo}/releases/latest/download/module.json`);
+            assert.equal(manifest.download, `https://github.com/${repo}/releases/download/v${expectedVersion}/boss-encounter.zip`);
+            console.log("Verified dist/module.json:", { version: manifest.version, manifest: manifest.manifest, download: manifest.download });
+          '
+          unzip -l dist/boss-encounter.zip | grep -E "module\.json$"
+          unzip -l dist/boss-encounter.zip | grep -E "scripts/main\.mjs$"
+          if unzip -l dist/boss-encounter.zip | grep -E "(^|\s)(tests|\.github)/"; then
+            echo "ERROR: tests/ or .github/ leaked into boss-encounter.zip"
+            exit 1
+          fi
+
+      - name: Upload workflow release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: boss-encounter-release-${{ inputs.tag || github.ref_name }}
+          path: |
+            dist/module.json
+            dist/boss-encounter.zip
+
+      - name: Create or update GitHub Release with assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TARGET_TAG: ${{ inputs.tag || github.ref_name }}
+          RAW_TAG: ${{ inputs.tag || github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+          IS_PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          gh release upload "$TARGET_TAG" dist/module.json dist/boss-encounter.zip --clobber
+          TARGET_TAG="$RAW_TAG"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [[ "$TARGET_TAG" != v* ]]; then
+            TARGET_TAG="v$TARGET_TAG"
+          fi
+          PRERELEASE_FLAG=""
+          if [ "$IS_PRERELEASE" = "true" ] || [[ "$TARGET_TAG" == *-* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          if gh release view "$TARGET_TAG" >/dev/null 2>&1; then
+            gh release upload "$TARGET_TAG" dist/module.json dist/boss-encounter.zip --clobber
+          else
+            gh release create "$TARGET_TAG" dist/module.json dist/boss-encounter.zip \
+              --title "Boss Encounter $TARGET_TAG" \
+              --generate-notes \
+              $PRERELEASE_FLAG
+          fi

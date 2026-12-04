@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Validate JSON files
+      - name: Validate JSON files & i18n key parity
         run: |
           node -e '
             const fs = require("fs");
@@ -26,6 +26,21 @@ jobs:
               JSON.parse(fs.readFileSync(f, "utf8"));
               console.log("Valid JSON:", f);
             }
+            const flatten = (obj, prefix = "") =>
+              Object.entries(obj).flatMap(([k, v]) =>
+                v && typeof v === "object" && !Array.isArray(v)
+                  ? flatten(v, prefix ? `${prefix}.${k}` : k)
+                  : [prefix ? `${prefix}.${k}` : k]
+              );
+            const enKeys = new Set(flatten(JSON.parse(fs.readFileSync("lang/en.json", "utf8"))));
+            const ptKeys = new Set(flatten(JSON.parse(fs.readFileSync("lang/pt-BR.json", "utf8"))));
+            const missingInPt = [...enKeys].filter((k) => !ptKeys.has(k));
+            const missingInEn = [...ptKeys].filter((k) => !enKeys.has(k));
+            if (missingInPt.length || missingInEn.length) {
+              console.error("i18n mismatch:", { missingInPt, missingInEn });
+              process.exit(1);
+            }
+            console.log(`i18n parity OK: ${enKeys.size} keys`);
           '
 
       - name: Syntax check ES modules
@@ -34,3 +49,6 @@ jobs:
 
       - name: Run unit tests
         run: node --test tests/*.test.mjs
+
+      - name: Package release dry-run
+        run: node tools/package-release.mjs --dry-run
