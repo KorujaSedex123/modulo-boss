@@ -9,6 +9,11 @@ import { triggerScreenShake as runScreenShake, stopScreenShake } from "./screen-
 import { playWebmOverlay } from "./webm-overlay.mjs";
 import { placeBossTokenOnCanvas, computeSnappedPlacement } from "./token-placer.mjs";
 import { BossSfxEngine, SFX_CUES } from "./sfx-engine.mjs";
+import {
+  TELEGRAPH_SHAPES,
+  normalizeTelegraphOptions,
+  playTelegraphEffect
+} from "./telegraph-fx.mjs";
 
 export {
   FX_CATALOG,
@@ -17,15 +22,20 @@ export {
   placeBossTokenOnCanvas,
   computeSnappedPlacement,
   BossSfxEngine,
-  SFX_CUES
+  SFX_CUES,
+  TELEGRAPH_SHAPES,
+  normalizeTelegraphOptions,
+  playTelegraphEffect
 };
 
 export class BossFxEngine {
   constructor() {
     /** @type {Set<{ destroy: Function }>} */
     this._activeEffects = new Set();
-    /** @type {{ destroy: Function }|null} */
+    /** @type {{ destroy: Function, container?: object }|null} */
     this._activeTerrain = null;
+    /** @type {Set<{ destroy: Function }>} */
+    this._activeTelegraphs = new Set();
   }
 
   /**
@@ -186,6 +196,27 @@ export class BossFxEngine {
   }
 
   /**
+   * Move the active persistent ground terrain container to updated coordinates.
+   * @param {object} [options]
+   * @returns {boolean}
+   */
+  moveTerrain({ x, y, tokenId } = {}) {
+    const container = this._activeTerrain?.container;
+    if (!container) return false;
+
+    const hasExplicitX = typeof x === "number" && Number.isFinite(x);
+    const hasExplicitY = typeof y === "number" && Number.isFinite(y);
+    const target =
+      hasExplicitX && hasExplicitY
+        ? { x, y }
+        : this._resolveTarget({ tokenId, x, y });
+
+    container.x = target.x;
+    container.y = target.y;
+    return true;
+  }
+
+  /**
    * Clear any active persistent ground terrain FX.
    */
   clearTerrain() {
@@ -193,6 +224,70 @@ export class BossFxEngine {
     const current = this._activeTerrain;
     this._activeTerrain = null;
     current.destroy?.();
+  }
+
+  /**
+   * Play a telegraphed AoE ground danger zone ("circle" | "cone" | "line").
+   * @param {object} [options]
+   * @returns {{ stop: Function, finished: Promise<void> }}
+   */
+  playTelegraph(options = {}) {
+    const target = this._resolveTarget({
+      tokenId: options?.tokenId,
+      x: options?.x,
+      y: options?.y,
+      radius: options?.radius
+    });
+
+    let direction = options?.direction;
+    if (!Number.isFinite(Number(direction))) {
+      const canvasRef = globalThis.canvas;
+      const tok =
+        (options?.tokenId && canvasRef?.tokens?.get ? canvasRef.tokens.get(options.tokenId) : null) ??
+        canvasRef?.tokens?.controlled?.[0] ??
+        null;
+      direction = tok ? (tok.document?.rotation ?? tok.rotation ?? 0) + 90 : 0;
+    } else {
+      direction = Number(direction);
+    }
+
+    const handle = playTelegraphEffect({
+      ...options,
+      x: target.x,
+      y: target.y,
+      radius:
+        typeof options?.radius === "number" && Number.isFinite(options.radius) && options.radius > 0
+          ? options.radius
+          : target.radius,
+      elevation:
+        typeof options?.elevation === "number" && Number.isFinite(options.elevation)
+          ? options.elevation
+          : target.elevation,
+      direction
+    });
+
+    this._activeTelegraphs.add(handle);
+    handle.finished?.finally?.(() => {
+      this._activeTelegraphs.delete(handle);
+    });
+
+    return {
+      stop: () => {
+        this._activeTelegraphs.delete(handle);
+        handle.destroy?.();
+      },
+      finished: handle.finished
+    };
+  }
+
+  /**
+   * Clear all active telegraphed AoE indicators.
+   */
+  clearTelegraphs() {
+    for (const handle of Array.from(this._activeTelegraphs)) {
+      this._activeTelegraphs.delete(handle);
+      handle.destroy?.();
+    }
   }
 
   /**
@@ -221,6 +316,7 @@ export class BossFxEngine {
       handle.destroy?.();
     }
     this.clearTerrain();
+    this.clearTelegraphs();
     stopScreenShake();
   }
 }

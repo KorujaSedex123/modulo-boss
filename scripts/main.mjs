@@ -134,9 +134,29 @@ function wireSocketListeners({ socket, manager, fxEngine, overlays, audio }) {
     await fxEngine.setTerrain(params);
   });
 
+  socket.register(SOCKET_EVENTS.MOVE_TERRAIN, (params) => {
+    if (isGM()) return;
+    fxEngine.moveTerrain?.(params);
+  });
+
   socket.register(SOCKET_EVENTS.CLEAR_TERRAIN, async () => {
     if (isGM()) return;
     await fxEngine.clearTerrain();
+  });
+
+  socket.register(SOCKET_EVENTS.PLAY_TELEGRAPH, (params) => {
+    if (isGM()) return;
+    fxEngine.playTelegraph?.(params);
+  });
+
+  socket.register(SOCKET_EVENTS.CLEAR_TELEGRAPHS, () => {
+    if (isGM()) return;
+    fxEngine.clearTelegraphs?.();
+  });
+
+  socket.register(SOCKET_EVENTS.CAMERA_FOCUS, async (params) => {
+    if (isGM() || globalThis.canvas?.photosensitiveMode) return;
+    await globalThis.canvas?.animatePan?.(params);
   });
 
   socket.register(SOCKET_EVENTS.SCREEN_SHAKE, ({ level }) => {
@@ -648,7 +668,9 @@ if (typeof globalThis.Hooks?.once === "function") {
         registerBossFromTarget: (opts) => manager.registerBossFromTarget(opts),
         triggerBoss: (encounterOrId, opts) => manager.triggerBoss(encounterOrId, opts),
         createTriggerMacro: (encounterId) => manager.createTriggerMacro(encounterId),
-        playSfx: (cueName, opts) => audio.playSfx(cueName, opts)
+        playSfx: (cueName, opts) => audio.playSfx(cueName, opts),
+        triggerTelegraph: (opts) => manager.triggerTelegraph(opts),
+        clearTelegraphs: () => manager.clearTelegraphs()
       };
     }
 

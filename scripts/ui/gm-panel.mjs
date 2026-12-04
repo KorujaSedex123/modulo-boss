@@ -41,6 +41,7 @@ export class GmPanelOverlay {
     this._dragState = null;
     this._onPointerMove = null;
     this._onPointerUp = null;
+    this._telegraphShape = "circle";
   }
 
   /**
@@ -319,6 +320,58 @@ export class GmPanelOverlay {
 
     phaseSec.append(nextRow, triggerPhaseBtn, terrainRow);
 
+    // Section 2.5: Telegraphed AoE Danger Zones
+    const telegraphSec = document.createElement("div");
+    telegraphSec.className = "boss-encounter-gm-section";
+
+    const telegraphLabel = document.createElement("div");
+    telegraphLabel.className = "boss-encounter-gm-label";
+    telegraphLabel.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.TelegraphHeading", "Telegraphed AoE");
+
+    const shapesGrid = document.createElement("div");
+    shapesGrid.className = "boss-encounter-telegraph-shapes";
+    const shapeSpecs = [
+      { id: "circle", label: t("BOSS_ENCOUNTER.Overlays.GmPanel.TelegraphCircle", "Circle") },
+      { id: "cone", label: t("BOSS_ENCOUNTER.Overlays.GmPanel.TelegraphCone", "Cone") },
+      { id: "line", label: t("BOSS_ENCOUNTER.Overlays.GmPanel.TelegraphLine", "Line") }
+    ];
+    const shapeBtns = new Map();
+    for (const spec of shapeSpecs) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `boss-encounter-shape-btn${this._telegraphShape === spec.id ? " is-active" : ""}`;
+      btn.dataset.shape = spec.id;
+      btn.textContent = spec.label;
+      btn.addEventListener("click", () => {
+        this._telegraphShape = spec.id;
+        for (const [id, b] of shapeBtns) {
+          b.classList.toggle("is-active", id === spec.id);
+        }
+      });
+      shapeBtns.set(spec.id, btn);
+      shapesGrid.appendChild(btn);
+    }
+
+    const telegraphActions = document.createElement("div");
+    telegraphActions.className = "boss-encounter-gm-actions-2col";
+    const projectAoEBtn = document.createElement("button");
+    projectAoEBtn.type = "button";
+    projectAoEBtn.className = "boss-encounter-btn boss-encounter-btn-primary";
+    projectAoEBtn.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.ProjectTelegraph", "Project AoE");
+    projectAoEBtn.addEventListener("click", () => {
+      this._callbacks.onTriggerTelegraph?.({ shape: this._telegraphShape });
+    });
+    const clearAoEsBtn = document.createElement("button");
+    clearAoEsBtn.type = "button";
+    clearAoEsBtn.className = "boss-encounter-btn";
+    clearAoEsBtn.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.ClearTelegraphs", "Clear AoEs");
+    clearAoEsBtn.addEventListener("click", () => {
+      this._callbacks.onClearTelegraphs?.();
+    });
+    telegraphActions.append(projectAoEBtn, clearAoEsBtn);
+
+    telegraphSec.append(telegraphLabel, shapesGrid, telegraphActions);
+
     // Section 3: Mythic & Force Outcome
     const stateSec = document.createElement("div");
     stateSec.className = "boss-encounter-gm-section";
@@ -417,7 +470,7 @@ export class GmPanelOverlay {
     });
     stopSec.appendChild(stopBtn);
 
-    body.append(hpSec, phaseSec, stateSec, legSec, reinfSec, stopSec);
+    body.append(hpSec, phaseSec, telegraphSec, stateSec, legSec, reinfSec, stopSec);
     root.append(header, body);
     document.body.appendChild(root);
 

@@ -200,6 +200,32 @@
             </div>
           </div>
         </div>
+
+        <div class="boss-encounter-grid-2">
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseDarkness"}}</label>
+            <input
+              type="number"
+              min="0"
+              max="1"
+              step="0.05"
+              class="boss-encounter-input"
+              data-bind="barAndPhases.phases.{{@index}}.darknessLevel"
+              data-type="optional-unit"
+              value="{{this.darknessLevel}}"
+              placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Effects.DarknessPlaceholder'}}"
+            />
+          </div>
+          <div class="boss-encounter-field">
+            <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseWeather"}}</label>
+            <select class="boss-encounter-select" data-bind="barAndPhases.phases.{{@index}}.weather">
+              <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+              {{#each this.weatherOptions}}
+                <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+              {{/each}}
+            </select>
+          </div>
+        </div>
       </div>
     {{/each}}
   {{else}}
@@ -284,6 +310,32 @@
           <i class="fa-solid fa-music"></i>
         </button>
       </div>
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseDarkness"}}</label>
+      <input
+        type="number"
+        min="0"
+        max="1"
+        step="0.05"
+        class="boss-encounter-input"
+        data-bind="barAndPhases.mythic.darknessLevel"
+        data-type="optional-unit"
+        value="{{encounter.barAndPhases.mythic.darknessLevel}}"
+        placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Effects.DarknessPlaceholder'}}"
+      />
+    </div>
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Fields.PhaseWeather"}}</label>
+      <select class="boss-encounter-select" data-bind="barAndPhases.mythic.weather">
+        <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+        {{#each mythicWeatherOptions}}
+          <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+        {{/each}}
+      </select>
     </div>
   </div>
 

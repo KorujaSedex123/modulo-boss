@@ -579,6 +579,29 @@ export class BossEncounterEditor extends BaseApp {
     }));
   }
 
+  #buildWeatherOptions(selectedWeather = "") {
+    const fallback = [
+      { id: "rain", label: "Rain" },
+      { id: "snow", label: "Snow" },
+      { id: "fog", label: "Fog" },
+      { id: "leaves", label: "Autumn Leaves" },
+      { id: "cinders", label: "Cinders" }
+    ];
+    const configured = Object.entries(globalThis.CONFIG?.weatherEffects ?? {}).map(([id, cfg]) => ({
+      id,
+      label: t(cfg?.label || id, cfg?.label || id)
+    }));
+    const list = configured.length > 0 ? configured : fallback;
+    const current = typeof selectedWeather === "string" ? selectedWeather : "";
+    if (current && !list.some((opt) => opt.id === current)) {
+      list.push({ id: current, label: current });
+    }
+    return list.map((opt) => ({
+      ...opt,
+      selected: opt.id === current
+    }));
+  }
+
   #getSceneTokensContext(encounter) {
     const tokens = globalThis.canvas?.tokens?.placeables || [];
     const selectedSet = new Set(encounter?.combat?.selectedMonsterTokenIds || []);
@@ -746,7 +769,8 @@ export class BossEncounterEditor extends BaseApp {
       isFirst: index === 0,
       isLast: index === arr.length - 1,
       phaseShaderOptions: this.#buildSelectOptions(FX_CATALOG?.phases, phase.effectPreset),
-      terrainOptions: this.#buildSelectOptions(FX_CATALOG?.terrains, phase.terrainPreset)
+      terrainOptions: this.#buildSelectOptions(FX_CATALOG?.terrains, phase.terrainPreset),
+      weatherOptions: this.#buildWeatherOptions(phase.weather)
     }));
 
     const mythicPhasesList = (encounter?.barAndPhases?.mythic?.phases || []).map((phase, index, arr) => ({
@@ -756,7 +780,8 @@ export class BossEncounterEditor extends BaseApp {
       isFirst: index === 0,
       isLast: index === arr.length - 1,
       phaseShaderOptions: this.#buildSelectOptions(FX_CATALOG?.phases, phase.effectPreset),
-      terrainOptions: this.#buildSelectOptions(FX_CATALOG?.terrains, phase.terrainPreset)
+      terrainOptions: this.#buildSelectOptions(FX_CATALOG?.terrains, phase.terrainPreset),
+      weatherOptions: this.#buildWeatherOptions(phase.weather)
     }));
 
     const reinforcementGroups = (encounter?.combat?.reinforcements || []).map((group, index) => {
@@ -826,6 +851,8 @@ export class BossEncounterEditor extends BaseApp {
         FX_CATALOG?.arrivals,
         encounter?.barAndPhases?.mythic?.arrivalPreset
       ),
+      weatherOptions: this.#buildWeatherOptions(encounter?.effects?.weather),
+      mythicWeatherOptions: this.#buildWeatherOptions(encounter?.barAndPhases?.mythic?.weather),
       lairEffectOptions: this.#buildSelectOptions(
         FX_CATALOG?.phases,
         encounter?.legendary?.lairEffectPreset
@@ -952,6 +979,14 @@ export class BossEncounterEditor extends BaseApp {
     let value;
     if (el.type === "checkbox") {
       value = Boolean(el.checked);
+    } else if (el.dataset.type === "optional-unit" || path.endsWith("darknessLevel")) {
+      const raw = String(el.value ?? "").trim();
+      if (raw === "") {
+        value = null;
+      } else {
+        const parsed = Number(raw);
+        value = Number.isFinite(parsed) ? Math.min(1, Math.max(0, parsed)) : null;
+      }
     } else if (el.dataset.type === "number" || el.type === "number" || el.type === "range") {
       const parsed = Number(el.value);
       value = Number.isFinite(parsed) ? parsed : 0;

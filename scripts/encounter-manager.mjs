@@ -413,6 +413,7 @@ export class EncounterManager {
       foundryCombat: null,
       arrivalPlayed: false,
       spawnCoords: null,
+      sceneSnapshot: null,
       legendary: {
         enabled: false,
         actions: { value: 0, max: 0 },
@@ -1638,6 +1639,11 @@ export class EncounterManager {
       this._broadcast(SOCKET_EVENTS.SET_TERRAIN, terrainParams);
     }
 
+    await this._applySceneAtmosphere({
+      darknessLevel: enc.effects.darknessLevel,
+      weather: enc.effects.weather
+    });
+
     const barState = this.buildBossBarState();
     const gmPanelState = this.buildGmPanelState();
 
@@ -1693,7 +1699,9 @@ export class EncounterManager {
       onSetLegendaryAction: (val) => this.setLegendaryAction(val),
       onRechargeLegendaryActions: () => this.rechargeLegendaryActions(),
       onSetLegendaryResistance: (val) => this.setLegendaryResistance(val),
-      onTriggerLairAction: () => this.triggerLairAction()
+      onTriggerLairAction: () => this.triggerLairAction(),
+      onTriggerTelegraph: (opts) => this.triggerTelegraph(opts),
+      onClearTelegraphs: () => this.clearTelegraphs()
     };
   }
 
@@ -1834,8 +1842,38 @@ export class EncounterManager {
   }
 
   async handleTokenUpdate(tokenDoc, changed = {}, _options = {}) {
-    if (this._triggeringLock || this.runtime.status !== ENCOUNTER_STATES.IDLE) return null;
     if (!tokenDoc) return null;
+
+    // Active encounter: Terrain follows Boss when Boss token moves
+    if (
+      this.runtime.encounter &&
+      (this.runtime.status === ENCOUNTER_STATES.ACTIVE || this.runtime.status === ENCOUNTER_STATES.MYTHIC)
+    ) {
+      const enc = this.runtime.encounter;
+      const isBossToken =
+        (enc.bossTokenId && tokenDoc.id === enc.bossTokenId) ||
+        (this.runtime.bossToken?.id && tokenDoc.id === this.runtime.bossToken.id);
+      if (
+        enc.effects?.terrainFollowsBoss !== false &&
+        isBossToken &&
+        ("x" in changed || "y" in changed)
+      ) {
+        const gridSize = globalThis.canvas?.grid?.size ?? 100;
+        const placeable = globalThis.canvas?.tokens?.get?.(tokenDoc.id);
+        const x = Number.isFinite(changed.x)
+          ? changed.x + ((tokenDoc.width ?? 1) * gridSize) / 2
+          : (placeable?.center?.x ?? (tokenDoc.x ?? 0) + ((tokenDoc.width ?? 1) * gridSize) / 2);
+        const y = Number.isFinite(changed.y)
+          ? changed.y + ((tokenDoc.height ?? 1) * gridSize) / 2
+          : (placeable?.center?.y ?? (tokenDoc.y ?? 0) + ((tokenDoc.height ?? 1) * gridSize) / 2);
+        this.fx.moveTerrain?.({ x, y, tokenId: tokenDoc.id });
+        this._broadcast(SOCKET_EVENTS.MOVE_TERRAIN, { x, y, tokenId: tokenDoc.id });
+        return { x, y, tokenId: tokenDoc.id };
+      }
+      return null;
+    }
+
+    if (this._triggeringLock || this.runtime.status !== ENCOUNTER_STATES.IDLE) return null;
 
     const actor = tokenDoc.actor ?? null;
 
@@ -2300,6 +2338,12 @@ export class EncounterManager {
       style: phasePresetObj?.shaderType || "default"
     });
 
+    await this._applySceneAtmosphere({
+      darknessLevel: phase.darknessLevel,
+      weather: phase.weather
+    });
+    await this._focusCameraOnBoss();
+
     const phaseData = {
       ...phase,
       theme: enc.look.theme,
@@ -2409,6 +2453,12 @@ export class EncounterManager {
       style: mythicPresetObj?.shaderType || "default"
     });
 
+    await this._applySceneAtmosphere({
+      darknessLevel: mythic.darknessLevel,
+      weather: mythic.weather
+    });
+    await this._focusCameraOnBoss({ scale: 1.25, duration: 750 });
+
     const barState = this.buildBossBarState();
     const gmPanelState = this.buildGmPanelState();
     const bannerPayload = {
@@ -2511,6 +2561,132 @@ export class EncounterManager {
     this._broadcast(SOCKET_EVENTS.CLEAR_TERRAIN, {});
   }
 
+  async triggerTelegraph({
+    shape = "circle",
+    radius,
+    angle = 60,
+    direction,
+    width,
+    durationMs = 2600,
+    label = "",
+    color
+  } = {}) {
+    if (!this.runtime.encounter) return null;
+    const enc = this.runtime.encounter;
+    const tokenCoords = this._getTokenCoords(this.runtime.bossToken);
+    const x = tokenCoords.x ?? this.runtime.spawnCoords?.centerX ?? 0;
+    const y = tokenCoords.y ?? this.runtime.spawnCoords?.centerY ?? 0;
+    const resolvedDirection =
+      direction !== undefined && direction !== null
+        ? direction
+        : (this.runtime.bossToken?.document?.rotation ?? 0) + 90;
+    const tokenId = enc.bossTokenId || this.runtime.bossToken?.id || "";
+
+    const payload = {
+      shape,
+      tokenId,
+      x,
+      y,
+      radius,
+      angle,
+      direction: resolvedDirection,
+      width,
+      durationMs,
+      label,
+      color
+    };
+
+    const handle = this.fx.playTelegraph?.(payload) ?? null;
+    this._broadcast(SOCKET_EVENTS.PLAY_TELEGRAPH, payload);
+    await this._triggerSfx("lair");
+    return handle;
+  }
+
+  async clearTelegraphs() {
+    this.fx.clearTelegraphs?.();
+    this._broadcast(SOCKET_EVENTS.CLEAR_TELEGRAPHS, {});
+  }
+
+  _snapshotSceneAtmosphere() {
+    if (this.runtime.sceneSnapshot) return;
+    const scene = globalThis.canvas?.scene ?? null;
+    if (!scene) return;
+    this.runtime.sceneSnapshot = {
+      sceneId: scene.id,
+      darknessLevel: scene.environment?.darknessLevel ?? scene.darkness ?? 0,
+      weather: scene.weather ?? ""
+    };
+  }
+
+  async _applySceneAtmosphere({ darknessLevel = null, weather = "" } = {}) {
+    if (this.runtime.previewOnly) return;
+    const scene = globalThis.canvas?.scene ?? null;
+    if (!scene || typeof scene.update !== "function") return;
+    if (darknessLevel === null && !weather) return;
+
+    this._snapshotSceneAtmosphere();
+    const patch = {};
+    if (darknessLevel !== null && Number.isFinite(Number(darknessLevel))) {
+      const clamped = Math.min(1, Math.max(0, Number(darknessLevel)));
+      if ("environment" in scene) {
+        patch["environment.darknessLevel"] = clamped;
+      } else {
+        patch.darkness = clamped;
+      }
+    }
+    if (weather) {
+      patch.weather = weather;
+    }
+    if (Object.keys(patch).length === 0) return;
+
+    try {
+      await scene.update(patch);
+    } catch (err) {
+      console.warn("[boss-encounter] Could not apply scene atmosphere:", err);
+    }
+  }
+
+  async _restoreSceneAtmosphere(snapshot) {
+    if (!snapshot) return;
+    const scene =
+      globalThis.canvas?.scene?.id === snapshot.sceneId
+        ? globalThis.canvas.scene
+        : globalThis.game?.scenes?.get?.(snapshot.sceneId) ?? null;
+    if (!scene || typeof scene.update !== "function") return;
+
+    const patch = {};
+    if ("environment" in scene) {
+      patch["environment.darknessLevel"] = snapshot.darknessLevel ?? 0;
+    } else {
+      patch.darkness = snapshot.darknessLevel ?? 0;
+    }
+    patch.weather = snapshot.weather ?? "";
+
+    try {
+      await scene.update(patch);
+    } catch (err) {
+      console.warn("[boss-encounter] Could not restore scene atmosphere:", err);
+    }
+  }
+
+  async _focusCameraOnBoss({ scale = 1.15, duration = 650 } = {}) {
+    if (!this.runtime.encounter || this.runtime.encounter.effects?.cameraFocusOnPhase === false) return;
+    const tokenCoords = this._getTokenCoords(this.runtime.bossToken);
+    const x = tokenCoords.x ?? this.runtime.spawnCoords?.centerX;
+    const y = tokenCoords.y ?? this.runtime.spawnCoords?.centerY;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+
+    const payload = { x, y, scale, duration };
+    this._broadcast(SOCKET_EVENTS.CAMERA_FOCUS, payload);
+    if (!globalThis.canvas?.photosensitiveMode && typeof globalThis.canvas?.animatePan === "function") {
+      try {
+        await globalThis.canvas.animatePan(payload);
+      } catch (err) {
+        console.warn("[boss-encounter] Camera focus pan failed:", err);
+      }
+    }
+  }
+
   async triggerOutcome(outcome = "victory", { bossDefeated = false, token = this.runtime.bossToken } = {}) {
     if (!this.runtime.encounter) return this.getState();
     const enc = this.runtime.encounter;
@@ -2580,6 +2756,7 @@ export class EncounterManager {
 
   async stopEncounter({ endFoundryCombat = true } = {}) {
     const wasPreview = this.runtime.previewOnly;
+    const snapshot = this.runtime.sceneSnapshot;
     const fadeMs = this.runtime.encounter?.audio?.fadeMs ?? 500;
     const activeCombat =
       this.runtime.foundryCombat ??
@@ -2595,6 +2772,7 @@ export class EncounterManager {
     if (!wasPreview) {
       this.socket.emitAsGM(SOCKET_EVENTS.STOP_ENCOUNTER, {});
       await this.store.setActiveState(null);
+      await this._restoreSceneAtmosphere(snapshot);
 
       if (endFoundryCombat && activeCombat) {
         const stillExists =

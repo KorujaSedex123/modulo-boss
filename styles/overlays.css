@@ -1211,6 +1211,39 @@
   font-size: 0.77rem;
 }
 
+.boss-encounter-telegraph-shapes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.3rem;
+}
+
+.boss-encounter-shape-btn {
+  padding: 0.34rem 0.3rem;
+  border-radius: 6px;
+  border: 1px solid var(--be-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--be-text-muted);
+  font-family: var(--be-font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.boss-encounter-shape-btn:hover {
+  color: var(--be-text);
+  border-color: var(--be-border-strong);
+}
+
+.boss-encounter-shape-btn.is-active {
+  background: var(--be-bg-elevated);
+  border-color: var(--be-accent);
+  color: var(--be-accent);
+  font-weight: 700;
+  box-shadow: 0 0 10px var(--be-accent-glow), inset 0 0 10px var(--be-accent-glow);
+}
+
 .boss-encounter-reinf-list {
   display: flex;
   flex-direction: column;

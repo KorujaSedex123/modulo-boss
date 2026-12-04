@@ -21,6 +21,13 @@ export function getDefaultTerrainForTheme(theme) {
   return DEFAULT_TERRAIN_BY_THEME[theme] ?? "magma-cracks";
 }
 
+export function normalizeOptionalUnitNumber(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number(value);
+  if (!Number.isFinite(num)) return null;
+  return Math.min(1, Math.max(0, num));
+}
+
 function generateId(prefix = "enc") {
   if (typeof globalThis.crypto?.randomUUID === "function") {
     return `${prefix}-${globalThis.crypto.randomUUID().slice(0, 8)}`;
@@ -78,7 +85,9 @@ function normalizePhase(rawPhase, index) {
     effectPreset: normalizeString(src.effectPreset, ""),
     terrainPreset: normalizeString(src.terrainPreset, ""),
     webmOverlay: normalizeString(src.webmOverlay, ""),
-    audioTrack: normalizeString(src.audioTrack, "")
+    audioTrack: normalizeString(src.audioTrack, ""),
+    darknessLevel: normalizeOptionalUnitNumber(src.darknessLevel),
+    weather: normalizeString(src.weather, "")
   };
 }
 
@@ -133,7 +142,11 @@ function buildBaseDefaults() {
       phaseDefaultPreset: "",
       terrainPreset: "",
       defeatPreset: "",
-      defeatWebm: ""
+      defeatWebm: "",
+      terrainFollowsBoss: true,
+      darknessLevel: null,
+      weather: "",
+      cameraFocusOnPhase: true
     },
     audio: {
       introTrack: "",
@@ -188,6 +201,8 @@ function buildBaseDefaults() {
         refreshLegendaryActions5e: true,
         arrivalPreset: "",
         audioTrack: "",
+        darknessLevel: null,
+        weather: "",
         phases: []
       }
     },
@@ -240,13 +255,18 @@ export function normalizeEncounter(raw = {}) {
     defeatSubtitle: normalizeString(merged.narrative.defeatSubtitle, base.narrative.defeatSubtitle)
   };
 
+  const srcEffects = isPlainObject(raw?.effects) ? raw.effects : {};
   merged.effects = {
     arrivalPreset: normalizeString(merged.effects.arrivalPreset, ""),
     arrivalWebm: normalizeString(merged.effects.arrivalWebm, ""),
     phaseDefaultPreset: normalizeString(merged.effects.phaseDefaultPreset, ""),
     terrainPreset: normalizeString(merged.effects.terrainPreset, ""),
     defeatPreset: normalizeString(merged.effects.defeatPreset, ""),
-    defeatWebm: normalizeString(merged.effects.defeatWebm, "")
+    defeatWebm: normalizeString(merged.effects.defeatWebm, ""),
+    terrainFollowsBoss: Boolean(srcEffects.terrainFollowsBoss ?? base.effects.terrainFollowsBoss),
+    darknessLevel: normalizeOptionalUnitNumber(srcEffects.darknessLevel ?? base.effects.darknessLevel),
+    weather: normalizeString(merged.effects.weather, base.effects.weather),
+    cameraFocusOnPhase: Boolean(srcEffects.cameraFocusOnPhase ?? base.effects.cameraFocusOnPhase)
   };
 
   merged.audio = {
@@ -315,6 +335,8 @@ export function normalizeEncounter(raw = {}) {
       refreshLegendaryActions5e: Boolean(mythicRaw.refreshLegendaryActions5e),
       arrivalPreset: normalizeString(mythicRaw.arrivalPreset, ""),
       audioTrack: normalizeString(mythicRaw.audioTrack, ""),
+      darknessLevel: normalizeOptionalUnitNumber(mythicRaw.darknessLevel),
+      weather: normalizeString(mythicRaw.weather, ""),
       phases: normalizePhasesList(mythicRaw.phases)
     }
   };

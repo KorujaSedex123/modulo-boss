@@ -5,6 +5,7 @@
 [![Idiomas](https://img.shields.io/badge/Idiomas-PT--BR%20%26%20EN-blue?style=flat-square)](#)
 [![CI](https://github.com/KorujaSedex123/modulo-boss/actions/workflows/ci.yml/badge.svg)](https://github.com/KorujaSedex123/modulo-boss/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/KorujaSedex123/modulo-boss?style=flat-square)](https://github.com/KorujaSedex123/modulo-boss/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
 > **Localized / Localizado:** Módulo completo com tradução nativa em **Português (Brasil)** (`pt-BR`) e **English** (`en`).
 
@@ -41,8 +42,10 @@ Encontros cinematográficos de Chefão para **Foundry VTT v14**, construídos 10
 - **Palco de Iniciativa com Dado d20 3D Interativo:** Dado icosaédrico 3D com projeção em perspectiva nas 20 faces numeradas (trava exatamente na face rolada, modos **Normal / Vantagem / Desvantagem / Entrada Manual**), elevação automática de sobreposição para o **Dice So Nice** e sincronização ao vivo com o **Combat Tracker** do Foundry.
 - **74 Shaders Procedurais WebGL/PIXI + Fallback 2D:**
   - `24` efeitos de chegada · `20` efeitos de fase · `6` terrenos persistentes no chão · `24` efeitos de derrota.
-  - Terrenos persistentes usam ordenação `PrimaryCanvasGroup` v14 (acima de Mapas/Tiles e abaixo dos Tokens) com sincronização via socket (`SET_TERRAIN`) para todos os jogadores.
+  - Terrenos persistentes usam ordenação `PrimaryCanvasGroup` v14 (acima de Mapas/Tiles e abaixo dos Tokens), **acompanham automaticamente o deslocamento do token do Chefão** (`terrainFollowsBoss`) e sincronizam via socket (`SET_TERRAIN` / `MOVE_TERRAIN`) para todos os jogadores.
   - Suporte opcional a sobreposições `.webm` e respeito integral a `canvas.photosensitiveMode`.
+- **Áreas Telegrafadas no Chão (Telegraphed AoE):** Projete zonas de perigo estilo Soulsborne/MMO diretamente no mapa em formatos **`circle`**, **`cone`** ou **`line`** a partir do **Painel do Mestre** ou da API de Macros, com barra de preenchimento progressivo até o impacto, flash final seguro para fotossensibilidade e limpeza rápida.
+- **Atmosfera Dinâmica da Arena & Foco de Câmera:** Defina sobrescritas opcionais de **escuridão da cena** (`darknessLevel` `0–1`) e **clima** (`weather`) para o encontro, por fase ou no Estado Mítico, com foco automático de câmera nas transições (`cameraFocusOnPhase`) e **restauração automática do estado original da cena** ao encerrar (`stopEncounter()`).
 - **9 SFX Procedurais Web Audio Embutidos + Trilhas Musicais:** Efeitos sonoros sintetizados sem arquivos externos (`intro`, `arrival`, `phase`, `mythic`, `lair`, `victory`, `defeat`, `reinforcements`, `diceRoll`) com opção de áudio customizado por evento e crossfade de trilhas musicais via `AudioHelper` v14.
 - **Barra de Vida Compartilhada, Fases & Despertar Mítico:** Até **8 fases** disparadas automaticamente por limiar de PV (%) com anúncio, shader, terreno e música dedicados, além de **Estado Mítico** aos 0 PV (nova reserva de PV, troca opcional de imagem/ator, recarga de Ações Lendárias e fases míticas próprias).
 - **Ações Lendárias, Resistências Lendárias & Ações de Covil:** Marcadores interativos no Painel do Mestre e opcionais na Barra do Chefão, sincronizados com D&D 5e clássico (`value/max`) e 5e v4+ (`spent/max`), recarga automática no turno do Chefão e disparo automático de **Ações de Covil** na Iniciativa `20` (ou valor customizado).
@@ -95,11 +98,15 @@ await bossApi?.createTriggerMacro("meu-chefao-id");
 
 // Tocar qualquer um dos 9 SFX procedurais embutidos (ou customSrc)
 await bossApi?.playSfx("arrival", { volume: 0.85, style: "vortex" });
+
+// Projetar uma área telegrafada (circle, cone ou line) no mapa e limpar depois
+await bossApi?.triggerTelegraph({ shape: "cone", angle: 75, radius: 280, label: "Sopro Ígneo!" });
+await bossApi?.clearTelegraphs();
 ```
 
 Também ficam expostos na API para integrações avançadas:
-- `bossApi.manager` (`EncounterManager`: `startEncounter`, `triggerPhase`, `triggerMythic`, `summonReinforcement`, `previewTerrain`, `clearTerrain`, `triggerLairAction`, `stopEncounter`, etc.)
-- `bossApi.fxEngine` (`BossFxEngine`: `playEffect`, `setTerrain`, `clearTerrain`, `promptTokenPlacement`, `triggerScreenShake`, `clearAll`)
+- `bossApi.manager` (`EncounterManager`: `startEncounter`, `triggerPhase`, `triggerMythic`, `summonReinforcement`, `previewTerrain`, `clearTerrain`, `triggerTelegraph`, `clearTelegraphs`, `triggerLairAction`, `stopEncounter`, etc.)
+- `bossApi.fxEngine` (`BossFxEngine`: `playEffect`, `setTerrain`, `moveTerrain`, `clearTerrain`, `playTelegraph`, `clearTelegraphs`, `promptTokenPlacement`, `triggerScreenShake`, `clearAll`)
 - `bossApi.overlays` (`CombatOverlayController`)
 - `bossApi.editorClass` (`BossEncounterEditor`)
 
@@ -139,3 +146,11 @@ node tools/package-release.mjs --dry-run
 # Gerar dist/module.json e dist/boss-encounter.zip localmente
 node tools/package-release.mjs --version 1.0.0 --repo KorujaSedex123/modulo-boss
 ```
+
+---
+
+## Contribuição e Licença
+
+- **Reportar Bugs ou Sugerir Recursos:** Abra uma issue usando os modelos do repositório em [Issues](https://github.com/KorujaSedex123/modulo-boss/issues/new/choose).
+- **Pull Requests:** Consulte o checklist em [Pull Requests](https://github.com/KorujaSedex123/modulo-boss/pulls) antes de enviar alterações.
+- **Licença:** Distribuído sob a licença **MIT** — veja [LICENSE](LICENSE) para mais detalhes.

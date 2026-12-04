@@ -1530,3 +1530,234 @@ test("stopEncounter ends the active Foundry Combat unless endFoundryCombat is fa
     globalThis.Combat = prevCombat;
   }
 });
+
+test("handleTokenUpdate moving Boss token calls fx.moveTerrain and broadcasts MOVE_TERRAIN when terrainFollowsBoss is true", async () => {
+  const { manager, calls } = createTestHarness();
+  const moveTerrainCalls = [];
+  manager.fx.moveTerrain = (opts) => {
+    moveTerrainCalls.push(opts);
+    return true;
+  };
+
+  const prevCanvas = globalThis.canvas;
+  globalThis.canvas = {
+    grid: { size: 100 },
+    tokens: { get: () => null, placeables: [] }
+  };
+
+  try {
+    const bossActor = makeBossActor(150, 150);
+    const bossToken = {
+      id: "tok-move-boss",
+      x: 100,
+      y: 100,
+      w: 200,
+      h: 200,
+      center: { x: 200, y: 200 },
+      document: { id: "tok-move-boss", hidden: false }
+    };
+
+    const encFollow = createDefaultEncounter({
+      name: "Moving Boss",
+      bossTokenId: "tok-move-boss",
+      bossActorUuid: bossActor.uuid,
+      timing: { introDurationMs: 0, placementMode: "existing" },
+      combat: { showInitiativeHandoff: false },
+      effects: { terrainFollowsBoss: true }
+    });
+
+    await manager.startEncounter(encFollow, { actor: bossActor, token: bossToken });
+
+    await manager.handleTokenUpdate(
+      { id: "tok-move-boss", x: 100, y: 100, width: 2, height: 2 },
+      { x: 400, y: 500 }
+    );
+
+    assert.equal(moveTerrainCalls.length, 1);
+    assert.deepEqual(moveTerrainCalls[0], { x: 500, y: 600, tokenId: "tok-move-boss" });
+    const moveBroadcast = calls.socket.find((s) => s.event === SOCKET_EVENTS.MOVE_TERRAIN);
+    assert.ok(moveBroadcast);
+    assert.deepEqual(moveBroadcast.payload, { x: 500, y: 600, tokenId: "tok-move-boss" });
+
+    // Non-boss token must not trigger moveTerrain
+    await manager.handleTokenUpdate(
+      { id: "tok-other", x: 100, y: 100, width: 1, height: 1 },
+      { x: 200, y: 200 }
+    );
+    assert.equal(moveTerrainCalls.length, 1);
+
+    // When terrainFollowsBoss is false, moving boss token must not call moveTerrain
+    await manager.stopEncounter();
+    const encStatic = createDefaultEncounter({
+      ...encFollow,
+      effects: { terrainFollowsBoss: false }
+    });
+    await manager.startEncounter(encStatic, { actor: bossActor, token: bossToken });
+    await manager.handleTokenUpdate(
+      { id: "tok-move-boss", x: 100, y: 100, width: 2, height: 2 },
+      { x: 600, y: 700 }
+    );
+    assert.equal(moveTerrainCalls.length, 1);
+  } finally {
+    globalThis.canvas = prevCanvas;
+  }
+});
+
+test("triggerTelegraph and clearTelegraphs invoke fx methods, fire lair SFX, and broadcast socket events", async () => {
+  const { manager, calls } = createTestHarness();
+  const telegraphCalls = [];
+  let clearCount = 0;
+  const sfxCalls = [];
+
+  manager.fx.playTelegraph = (opts) => {
+    telegraphCalls.push(opts);
+    return { stop() {}, finished: Promise.resolve() };
+  };
+  manager.fx.clearTelegraphs = () => {
+    clearCount += 1;
+  };
+  manager.audio.playSfx = async (cueName, opts) => {
+    sfxCalls.push({ cueName, opts });
+    return true;
+  };
+
+  const bossActor = makeBossActor(200, 200);
+  const bossToken = {
+    id: "tok-tele-boss",
+    center: { x: 350, y: 450 },
+    document: { id: "tok-tele-boss", hidden: false, rotation: 90 }
+  };
+
+  const enc = createDefaultEncounter({
+    name: "Telegraph Boss",
+    bossTokenId: "tok-tele-boss",
+    bossActorUuid: bossActor.uuid,
+    timing: { introDurationMs: 0, placementMode: "existing" },
+    combat: { showInitiativeHandoff: false }
+  });
+
+  await manager.startEncounter(enc, { actor: bossActor, token: bossToken });
+
+  const handle = await manager.triggerTelegraph({
+    shape: "cone",
+    radius: 300,
+    angle: 75,
+    label: "Dragon Breath",
+    color: "#ff4500"
+  });
+
+  assert.ok(handle);
+  assert.equal(telegraphCalls.length, 1);
+  assert.equal(telegraphCalls[0].shape, "cone");
+  assert.equal(telegraphCalls[0].x, 350);
+  assert.equal(telegraphCalls[0].y, 450);
+  assert.equal(telegraphCalls[0].direction, 180);
+  assert.equal(telegraphCalls[0].radius, 300);
+  assert.equal(telegraphCalls[0].angle, 75);
+  assert.equal(telegraphCalls[0].label, "Dragon Breath");
+
+  const teleBroadcast = calls.socket.find((s) => s.event === SOCKET_EVENTS.PLAY_TELEGRAPH);
+  assert.ok(teleBroadcast);
+  assert.equal(teleBroadcast.payload.shape, "cone");
+  assert.equal(teleBroadcast.payload.direction, 180);
+  assert.ok(sfxCalls.some((s) => s.cueName === "lair"));
+
+  await manager.clearTelegraphs();
+  assert.equal(clearCount, 1);
+  assert.ok(calls.socket.some((s) => s.event === SOCKET_EVENTS.CLEAR_TELEGRAPHS));
+});
+
+test("scene darknessLevel and weather snapshot, update on combat/phase, and auto-restore on stopEncounter (skipped in previewOnly)", async () => {
+  const sceneUpdates = [];
+  const panCalls = [];
+  const mockScene = {
+    id: "scene-atmos-1",
+    environment: { darknessLevel: 0.1 },
+    weather: "rain",
+    async update(patch) {
+      sceneUpdates.push(patch);
+      if ("environment.darknessLevel" in patch) {
+        this.environment.darknessLevel = patch["environment.darknessLevel"];
+      }
+      if ("weather" in patch) {
+        this.weather = patch.weather;
+      }
+    }
+  };
+
+  const prevCanvas = globalThis.canvas;
+  globalThis.canvas = {
+    scene: mockScene,
+    photosensitiveMode: false,
+    tokens: { get: () => null, placeables: [] },
+    async animatePan(opts) {
+      panCalls.push(opts);
+    }
+  };
+
+  try {
+    const bossActor = makeBossActor(100, 100);
+    const bossToken = {
+      id: "tok-atmos-boss",
+      center: { x: 500, y: 600 },
+      document: { id: "tok-atmos-boss", hidden: false }
+    };
+
+    const enc = createDefaultEncounter({
+      name: "Atmosphere Boss",
+      bossTokenId: "tok-atmos-boss",
+      bossActorUuid: bossActor.uuid,
+      timing: { introDurationMs: 0, placementMode: "existing" },
+      combat: { showInitiativeHandoff: false },
+      effects: {
+        darknessLevel: 0.65,
+        weather: "embers",
+        cameraFocusOnPhase: true
+      },
+      barAndPhases: {
+        phases: [
+          {
+            id: "p-dark",
+            name: "Eclipse",
+            hpPercent: 50,
+            darknessLevel: 0.95,
+            weather: "storm"
+          }
+        ]
+      }
+    });
+
+    // 1. previewOnly must NOT touch scene.update
+    const previewHarness = createTestHarness();
+    await previewHarness.manager.startEncounter(enc, { previewOnly: true, actor: bossActor, token: bossToken });
+    await previewHarness.manager.triggerPhase("p-dark");
+    await previewHarness.manager.stopEncounter();
+    assert.equal(sceneUpdates.length, 0);
+    panCalls.length = 0;
+
+    // 2. Live encounter snapshots (0.1 / "rain"), updates on beginCombat & triggerPhase, pans camera, and restores on stopEncounter
+    const liveHarness = createTestHarness();
+    await liveHarness.manager.startEncounter(enc, { previewOnly: false, actor: bossActor, token: bossToken });
+    assert.equal(mockScene.environment.darknessLevel, 0.65);
+    assert.equal(mockScene.weather, "embers");
+
+    await liveHarness.manager.triggerPhase("p-dark");
+    assert.equal(mockScene.environment.darknessLevel, 0.95);
+    assert.equal(mockScene.weather, "storm");
+    const phasePan = panCalls.find((p) => p.scale === 1.15);
+    assert.ok(phasePan, "triggerPhase should call animatePan with scale 1.15");
+    assert.equal(phasePan.x, 500);
+    assert.equal(phasePan.y, 600);
+    assert.ok(liveHarness.calls.socket.some((s) => s.event === SOCKET_EVENTS.CAMERA_FOCUS));
+
+    await liveHarness.manager.stopEncounter();
+    assert.equal(mockScene.environment.darknessLevel, 0.1);
+    assert.equal(mockScene.weather, "rain");
+    assert.deepEqual(sceneUpdates.at(-1), {
+      "environment.darknessLevel": 0.1,
+      weather: "rain"
+    });
+  } finally {
+    globalThis.canvas = prevCanvas;
+  }
+});

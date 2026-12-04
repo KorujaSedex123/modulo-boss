@@ -67,6 +67,10 @@
         <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.name}} — {{this.shaderType}}</option>
       {{/each}}
     </select>
+    <label class="boss-encounter-field-row">
+      <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Effects.TerrainFollowsBoss"}}</span>
+      <input type="checkbox" class="boss-encounter-checkbox" data-bind="effects.terrainFollowsBoss" {{#if encounter.effects.terrainFollowsBoss}}checked{{/if}} />
+    </label>
   </div>
 
   <!-- Defeat -->
@@ -94,4 +98,45 @@
       </div>
     </div>
   </div>
+</div>
+
+<div class="boss-encounter-card">
+  <div class="boss-encounter-card-header">
+    <div>
+      <h4 class="boss-encounter-card-title">{{localize "BOSS_ENCOUNTER.Editor.Effects.AtmosphereTitle"}}</h4>
+      <p class="boss-encounter-card-desc">{{localize "BOSS_ENCOUNTER.Editor.Effects.AtmosphereDesc"}}</p>
+    </div>
+  </div>
+
+  <div class="boss-encounter-grid-2">
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Effects.DarknessLevel"}}</label>
+      <input
+        type="number"
+        min="0"
+        max="1"
+        step="0.05"
+        class="boss-encounter-input"
+        data-bind="effects.darknessLevel"
+        data-type="optional-unit"
+        value="{{encounter.effects.darknessLevel}}"
+        placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Effects.DarknessPlaceholder'}}"
+      />
+    </div>
+
+    <div class="boss-encounter-field">
+      <label class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Effects.WeatherEffect"}}</label>
+      <select class="boss-encounter-select" data-bind="effects.weather">
+        <option value="">{{localize "BOSS_ENCOUNTER.Editor.NoneOption"}}</option>
+        {{#each weatherOptions}}
+          <option value="{{this.id}}" {{#if this.selected}}selected{{/if}}>{{this.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+  </div>
+
+  <label class="boss-encounter-field-row">
+    <span class="boss-encounter-label">{{localize "BOSS_ENCOUNTER.Editor.Effects.CameraFocusOnPhase"}}</span>
+    <input type="checkbox" class="boss-encounter-checkbox" data-bind="effects.cameraFocusOnPhase" {{#if encounter.effects.cameraFocusOnPhase}}checked{{/if}} />
+  </label>
 </div>
