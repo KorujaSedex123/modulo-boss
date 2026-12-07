@@ -5,6 +5,17 @@ All notable changes to **Boss Encounter** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-07
+
+### Added
+- **Theme-Reactive Studio Editor UI:** Live theme accent adaptation across `Ember`, `Requiem`, `Prism`, and `Nitrate`, encounter library search filter with live counter badge, pulsing `Unsaved` dirty badge, `Ctrl+S` / `Cmd+S` save shortcut, and highlighted Actor drag-and-drop dropzone feedback.
+- **Boss HP Bar Temp HP, Deltas & Critical State:** Shimmering Temp HP / Shield bar overlay and `+temp` badge, animated floating damage/heal delta chips, low-HP (`<= 25%`) critical glow pulse, and diamond phase threshold markers with crossed indicators and tooltips.
+- **GM Battle Director UX Upgrades:** Minimize/expand toggle with collapsed HP% readout, reset position button, `localStorage` viewport-clamped position persistence, scrollable body for smaller screens, and safe 2-click confirmation (`3.2s` window) for `Stop Encounter`.
+- **Tactile 3D d20 & Initiative Shortcuts:** Pointer-drag 3D inspection (`rotateByDrag`) without triggering accidental rolls, plus `Space` / `R` keyboard roll shortcut on the Initiative Stage.
+
+### Fixed
+- Added `BOSS_ENCOUNTER.Overlays.GmPanel.NoReinforcements` translation key across both `en.json` and `pt-BR.json` for 100% i18n parity.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added

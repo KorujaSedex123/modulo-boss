@@ -45,6 +45,31 @@
   background: var(--be-bg-void);
   color: var(--be-text);
   overflow: hidden;
+  --be-accent-glow: rgba(224, 159, 62, 0.35);
+}
+
+.boss-encounter-editor-shell.boss-encounter-theme-ember {
+  --be-accent: #e09f3e;
+  --be-accent-soft: rgba(224, 159, 62, 0.16);
+  --be-accent-glow: rgba(224, 159, 62, 0.36);
+}
+
+.boss-encounter-editor-shell.boss-encounter-theme-requiem {
+  --be-accent: #a985f7;
+  --be-accent-soft: rgba(169, 133, 247, 0.16);
+  --be-accent-glow: rgba(169, 133, 247, 0.36);
+}
+
+.boss-encounter-editor-shell.boss-encounter-theme-prism {
+  --be-accent: #5ee8ff;
+  --be-accent-soft: rgba(94, 232, 255, 0.16);
+  --be-accent-glow: rgba(94, 232, 255, 0.36);
+}
+
+.boss-encounter-editor-shell.boss-encounter-theme-nitrate {
+  --be-accent: #d8b472;
+  --be-accent-soft: rgba(216, 180, 114, 0.16);
+  --be-accent-glow: rgba(216, 180, 114, 0.34);
 }
 
 /* ---------- Left Sidebar ---------- */
@@ -1042,6 +1067,7 @@
 .boss-encounter-boss-bar.is-dragover {
   background: var(--be-accent-soft);
   border-bottom-color: var(--be-accent);
+  box-shadow: inset 0 0 0 1px var(--be-accent), 0 0 22px var(--be-accent-glow);
 }
 
 .boss-encounter-boss-preview {
@@ -1084,4 +1110,141 @@
 .boss-encounter-tag.is-published {
   background: var(--be-success-soft);
   color: #7ee3a0;
+}
+
+/* ---------- Studio UX Overhaul: Search, Badges, Glass Cards, Scrollbars ---------- */
+.boss-encounter-nav-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 6px;
+}
+
+.boss-encounter-nav-section-header .boss-encounter-nav-section-title {
+  padding: 0;
+}
+
+.boss-encounter-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--be-accent-soft);
+  color: var(--be-accent);
+  border: 1px solid var(--be-accent-glow);
+}
+
+.boss-encounter-search-wrap {
+  position: relative;
+  margin: 0 4px 8px;
+}
+
+.boss-encounter-search-icon {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--be-text-dim);
+  pointer-events: none;
+}
+
+.boss-encounter-search-input {
+  padding-left: 27px;
+  height: 29px;
+  font-size: 12px;
+  background: rgba(9, 10, 15, 0.85);
+}
+
+.boss-encounter-enc-item.is-hidden-by-search {
+  display: none;
+}
+
+.boss-encounter-enc-item.is-selected {
+  background: var(--be-accent-soft);
+  border-color: var(--be-accent);
+  box-shadow: 0 0 12px var(--be-accent-glow);
+}
+
+.boss-encounter-brand {
+  background: linear-gradient(180deg, var(--be-accent-soft), transparent);
+}
+
+.boss-encounter-brand-icon {
+  border-color: var(--be-accent-glow);
+}
+
+.boss-encounter-tab-btn.is-active {
+  background: var(--be-accent-soft);
+  border-color: var(--be-accent);
+  color: var(--be-text);
+  box-shadow: 0 0 14px var(--be-accent-glow);
+}
+
+.boss-encounter-card {
+  background: linear-gradient(180deg, rgba(22, 25, 36, 0.94), rgba(15, 17, 25, 0.96));
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.boss-encounter-dirty-badge {
+  display: none;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffe2a8;
+  border: 1px solid rgba(255, 226, 168, 0.45);
+}
+
+.boss-encounter-dirty-badge.is-visible {
+  display: inline-flex;
+  animation: boss-encounter-dirty-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes boss-encounter-dirty-pulse {
+  0%, 100% { opacity: 0.85; box-shadow: 0 0 0 rgba(255, 215, 130, 0); }
+  50% { opacity: 1; box-shadow: 0 0 10px rgba(255, 215, 130, 0.45); }
+}
+
+.boss-encounter-editor-app :focus-visible,
+#boss-encounter-editor :focus-visible {
+  outline: 2px solid var(--be-accent);
+  outline-offset: 1px;
+}
+
+.boss-encounter-nav::-webkit-scrollbar,
+.boss-encounter-editor-scroll::-webkit-scrollbar,
+.boss-encounter-summary-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.boss-encounter-nav::-webkit-scrollbar-track,
+.boss-encounter-editor-scroll::-webkit-scrollbar-track,
+.boss-encounter-summary-scroll::-webkit-scrollbar-track {
+  background: rgba(9, 10, 15, 0.65);
+}
+
+.boss-encounter-nav::-webkit-scrollbar-thumb,
+.boss-encounter-editor-scroll::-webkit-scrollbar-thumb,
+.boss-encounter-summary-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.boss-encounter-nav::-webkit-scrollbar-thumb:hover,
+.boss-encounter-editor-scroll::-webkit-scrollbar-thumb:hover,
+.boss-encounter-summary-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--be-accent);
 }

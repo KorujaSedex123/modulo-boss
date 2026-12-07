@@ -464,6 +464,10 @@ export class BossEncounterEditor extends BaseApp {
     }
   };
 
+  #searchQuery = "";
+  #dirty = false;
+  #keydownHandler = null;
+
   constructor(options = {}) {
     super(options);
     this._manager = options.manager ?? null;
@@ -872,6 +876,8 @@ export class BossEncounterEditor extends BaseApp {
       summary: this.#buildSummary(encounter, sceneTokens),
       validation,
       mediaChecks: this.mediaChecks,
+      searchQuery: this.#searchQuery,
+      isDirty: this.#dirty,
       systemInfo: {
         id: systemId,
         customHpPath,
@@ -913,7 +919,10 @@ export class BossEncounterEditor extends BaseApp {
         const idx = Number(ev.currentTarget.dataset.reinforcementIndex);
         const field = ev.currentTarget.dataset.reinforcementField;
         const group = this.workingCopy.combat.reinforcements[idx];
-        if (group && field) group[field] = ev.currentTarget.value;
+        if (group && field) {
+          group[field] = ev.currentTarget.value;
+          this.#markDirty();
+        }
       });
     }
 
@@ -926,6 +935,7 @@ export class BossEncounterEditor extends BaseApp {
         if (ev.currentTarget.checked) ids.add(tokenId);
         else ids.delete(tokenId);
         this.workingCopy.combat.selectedMonsterTokenIds = [...ids];
+        this.#markDirty();
       });
     }
 
@@ -937,19 +947,41 @@ export class BossEncounterEditor extends BaseApp {
       });
     }
 
-    // Support drag-and-drop of an NPC Actor onto the editor shell
-    const dropTarget = root.querySelector(".boss-encounter-boss-bar") ?? root.querySelector(".boss-encounter-main");
-    if (dropTarget) {
-      dropTarget.addEventListener("dragover", (ev) => {
-        ev.preventDefault();
-        dropTarget.classList.add("is-dragover");
+    // Library search input (live DOM filter without re-rendering)
+    const searchInput = root.querySelector("[data-library-search]");
+    if (searchInput) {
+      searchInput.addEventListener("input", (ev) => {
+        this.#searchQuery = ev.currentTarget.value || "";
+        this.#applyLibraryFilter();
       });
-      dropTarget.addEventListener("dragleave", () => {
-        dropTarget.classList.remove("is-dragover");
-      });
-      dropTarget.addEventListener("drop", (ev) => {
+    }
+    this.#applyLibraryFilter();
+
+    // Support drag-and-drop of an NPC Actor onto the Studio (highlights Boss link card)
+    const bossBar = root.querySelector(".boss-encounter-boss-bar");
+    const dropSurface = root.querySelector("[data-editor-shell]") ?? root;
+    if (dropSurface) {
+      let dragDepth = 0;
+      const setDragOver = (active) => {
+        bossBar?.classList.toggle("is-dragover", active);
+      };
+      dropSurface.addEventListener("dragenter", (ev) => {
         ev.preventDefault();
-        dropTarget.classList.remove("is-dragover");
+        dragDepth += 1;
+        setDragOver(true);
+      });
+      dropSurface.addEventListener("dragover", (ev) => {
+        ev.preventDefault();
+        setDragOver(true);
+      });
+      dropSurface.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) setDragOver(false);
+      });
+      dropSurface.addEventListener("drop", (ev) => {
+        ev.preventDefault();
+        dragDepth = 0;
+        setDragOver(false);
         void this.#onDropBossActor(ev);
       });
     }
@@ -966,7 +998,33 @@ export class BossEncounterEditor extends BaseApp {
         if (ev.currentTarget.checked) ids.add(tokenId);
         else ids.delete(tokenId);
         group.tokenIds = [...ids];
+        this.#markDirty();
       });
+    }
+
+    // Ctrl+S / Cmd+S shortcut to save active draft
+    if (this.#keydownHandler) {
+      root.removeEventListener("keydown", this.#keydownHandler);
+    }
+    this.#keydownHandler = (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && String(ev.key || "").toLowerCase() === "s") {
+        if (!this.workingCopy) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        void BossEncounterEditor.#onSaveEncounter.call(this);
+      }
+    };
+    root.addEventListener("keydown", this.#keydownHandler);
+    this.#syncDirtyIndicator();
+  }
+
+  async _onClose(options) {
+    if (this.#keydownHandler && this.element) {
+      this.element.removeEventListener("keydown", this.#keydownHandler);
+      this.#keydownHandler = null;
+    }
+    if (super._onClose) {
+      await super._onClose(options);
     }
   }
 
@@ -995,6 +1053,7 @@ export class BossEncounterEditor extends BaseApp {
     }
 
     setByDotPath(this.workingCopy, path, value);
+    this.#markDirty();
 
     // Update range display badges
     const rangeOut = this.element?.querySelector(`[data-range-display="${path}"]`);
@@ -1002,6 +1061,48 @@ export class BossEncounterEditor extends BaseApp {
 
     // Update mini preview live without blowing away input focus
     this.#updateMiniPreview();
+  }
+
+  #markDirty() {
+    this.#dirty = true;
+    this.#syncDirtyIndicator();
+  }
+
+  #clearDirty() {
+    this.#dirty = false;
+    this.#syncDirtyIndicator();
+  }
+
+  #syncDirtyIndicator() {
+    const root = this.element;
+    if (!root) return;
+    const badge = root.querySelector("[data-dirty-badge]");
+    if (badge) badge.classList.toggle("is-visible", Boolean(this.#dirty));
+    const saveBtn = root.querySelector('[data-action="saveEncounter"]');
+    if (saveBtn) saveBtn.classList.toggle("is-dirty", Boolean(this.#dirty));
+  }
+
+  #applyLibraryFilter() {
+    const root = this.element;
+    if (!root) return;
+    const query = String(this.#searchQuery || "").trim().toLowerCase();
+    for (const item of root.querySelectorAll(".boss-encounter-enc-item")) {
+      const nameText = (item.querySelector(".boss-encounter-enc-name")?.textContent || "").toLowerCase();
+      const idText = (item.dataset.encounterId || "").toLowerCase();
+      const matches = !query || nameText.includes(query) || idText.includes(query);
+      item.classList.toggle("is-hidden-by-search", !matches);
+    }
+  }
+
+  #syncShellThemeClass() {
+    const root = this.element;
+    const theme = this.workingCopy?.look?.theme;
+    if (!root || !theme) return;
+    const shell = root.querySelector("[data-editor-shell]");
+    if (shell) {
+      for (const t of THEMES) shell.classList.remove(`boss-encounter-theme-${t}`);
+      shell.classList.add(`boss-encounter-theme-${theme}`);
+    }
   }
 
   #onPhaseFieldChange(event, isMythic) {
@@ -1021,6 +1122,7 @@ export class BossEncounterEditor extends BaseApp {
     } else {
       phase[field] = el.value;
     }
+    this.#markDirty();
   }
 
   #updateMiniPreview() {
@@ -1106,6 +1208,7 @@ export class BossEncounterEditor extends BaseApp {
         actor?.img || token?.document?.texture?.src || "";
     }
 
+    this.#markDirty();
     this.#notify("info", `Chefão vinculado: "${bossTitle}".`);
     await this.render({ force: true });
   }
@@ -1181,6 +1284,7 @@ export class BossEncounterEditor extends BaseApp {
     this.selectedEncounterId = id;
     this.workingCopy = null;
     this.mediaChecks = [];
+    this.#clearDirty();
     await this.render({ force: true });
   }
 
@@ -1212,6 +1316,7 @@ export class BossEncounterEditor extends BaseApp {
       this.selectedEncounterId = saved.id;
       this.workingCopy = cloneDeep(saved);
       this.activeTab = "look";
+      this.#clearDirty();
       this.#notify(
         "info",
         selectedNpc
@@ -1238,6 +1343,7 @@ export class BossEncounterEditor extends BaseApp {
     const saved = await this.#persistEncounter(copy);
     this.selectedEncounterId = saved.id;
     this.workingCopy = cloneDeep(saved);
+    this.#clearDirty();
     await this.render({ force: true });
   }
 
@@ -1258,6 +1364,7 @@ export class BossEncounterEditor extends BaseApp {
     if (this.selectedEncounterId === id) {
       this.selectedEncounterId = null;
       this.workingCopy = null;
+      this.#clearDirty();
     }
     await this.render({ force: true });
   }
@@ -1292,6 +1399,7 @@ export class BossEncounterEditor extends BaseApp {
       this.selectedEncounterId = saved.id;
       this.workingCopy = cloneDeep(saved);
       this.activeTab = "look";
+      this.#clearDirty();
       this.#notify("info", `Chefão criado a partir do modelo "${tpl.name}".`);
       await this.render({ force: true });
     } catch (err) {
@@ -1305,6 +1413,8 @@ export class BossEncounterEditor extends BaseApp {
     if (!THEMES.includes(theme)) return;
     if (this.workingCopy) {
       this.workingCopy.look.theme = theme;
+      this.#markDirty();
+      this.#syncShellThemeClass();
       await this.render({ force: true });
     }
   }
@@ -1314,6 +1424,8 @@ export class BossEncounterEditor extends BaseApp {
     const theme = target.dataset.theme;
     if (!THEMES.includes(theme)) return;
     this.workingCopy.look.theme = theme;
+    this.#markDirty();
+    this.#syncShellThemeClass();
     await this.render({ force: true });
   }
 
@@ -1322,6 +1434,7 @@ export class BossEncounterEditor extends BaseApp {
     const layout = target.dataset.layout;
     if (!LAYOUTS.includes(layout)) return;
     this.workingCopy.look.layout = layout;
+    this.#markDirty();
     await this.render({ force: true });
   }
 
@@ -1371,6 +1484,8 @@ export class BossEncounterEditor extends BaseApp {
             const raw = dialog?.element?.querySelector('textarea[name="profileJson"]')?.value || "";
             try {
               this.workingCopy = applyVisualProfile(this.workingCopy, raw);
+              this.#markDirty();
+              this.#syncShellThemeClass();
               this.#notify("info", "Visual profile applied.");
               await this.render();
             } catch (err) {
@@ -1422,6 +1537,7 @@ export class BossEncounterEditor extends BaseApp {
       }
       const saved = await this.#persistEncounter(this.workingCopy);
       this.workingCopy = cloneDeep(saved);
+      this.#clearDirty();
       this.#notify("info", `Chefão "${saved.name}" salvo.`);
       await this.render({ force: true });
     } catch (err) {
@@ -1480,6 +1596,7 @@ export class BossEncounterEditor extends BaseApp {
       this.workingCopy.published = true;
       const saved = await this.#persistEncounter(this.workingCopy);
       this.workingCopy = cloneDeep(saved);
+      this.#clearDirty();
 
       await this.close();
       if (typeof this.manager?.startEncounter === "function") {
@@ -1516,6 +1633,7 @@ export class BossEncounterEditor extends BaseApp {
       this.workingCopy.published = true;
       const saved = await this.#persistEncounter(this.workingCopy);
       this.workingCopy = cloneDeep(saved);
+      this.#clearDirty();
 
       await this.close();
       if (typeof this.manager?.startEncounter === "function") {
@@ -1693,6 +1811,7 @@ export class BossEncounterEditor extends BaseApp {
     const current = getByDotPath(this.workingCopy, path) || "";
     this.#openFilePicker(type, current, async (picked) => {
       setByDotPath(this.workingCopy, path, picked);
+      this.#markDirty();
       await this.render();
     });
   }
@@ -1706,6 +1825,7 @@ export class BossEncounterEditor extends BaseApp {
     if (!phase || !field) return;
     this.#openFilePicker(type, phase[field] || "", async (picked) => {
       phase[field] = picked;
+      this.#markDirty();
       await this.render();
     });
   }
@@ -1719,6 +1839,7 @@ export class BossEncounterEditor extends BaseApp {
     if (!phase || !field) return;
     this.#openFilePicker(type, phase[field] || "", async (picked) => {
       phase[field] = picked;
+      this.#markDirty();
       await this.render();
     });
   }
@@ -1735,6 +1856,7 @@ export class BossEncounterEditor extends BaseApp {
       this.workingCopy.barAndPhases.mythic.newTokenImg =
         controlled.document?.texture?.src || controlled.actor.img || "";
     }
+    this.#markDirty();
     await this.render();
   }
 
@@ -1838,6 +1960,7 @@ export class BossEncounterEditor extends BaseApp {
       }
       const saved = await this.#persistEncounter(this.workingCopy);
       this.workingCopy = cloneDeep(saved);
+      this.#clearDirty();
 
       const createMacro =
         this.manager?.createTriggerMacro?.bind(this.manager) ??
@@ -1922,6 +2045,7 @@ export class BossEncounterEditor extends BaseApp {
       .filter((t) => !t.actor?.hasPlayerOwner)
       .map((t) => t.id);
     this.workingCopy.combat.selectedMonsterTokenIds = npcIds;
+    this.#markDirty();
     this.#notify("info", `Selected ${npcIds.length} NPC token(s) from canvas.`);
     await this.render();
   }
@@ -1935,6 +2059,7 @@ export class BossEncounterEditor extends BaseApp {
       tokenIds: [],
       revealed: false
     });
+    this.#markDirty();
     await this.render();
   }
 
@@ -1942,6 +2067,7 @@ export class BossEncounterEditor extends BaseApp {
     if (!this.workingCopy) return;
     const idx = Number(target.dataset.index);
     this.workingCopy.combat.reinforcements.splice(idx, 1);
+    this.#markDirty();
     await this.render();
   }
 
@@ -1960,6 +2086,7 @@ export class BossEncounterEditor extends BaseApp {
     }
     const merged = new Set([...(group.tokenIds || []), ...controlledHidden]);
     group.tokenIds = [...merged];
+    this.#markDirty();
     await this.render();
   }
 
@@ -1968,6 +2095,7 @@ export class BossEncounterEditor extends BaseApp {
     const phases = this.workingCopy.barAndPhases.phases;
     if (phases.length >= MAX_PHASES) return;
     phases.push(createBlankPhase(phases.length));
+    this.#markDirty();
     await this.render();
   }
 
@@ -1975,6 +2103,7 @@ export class BossEncounterEditor extends BaseApp {
     if (!this.workingCopy) return;
     const idx = Number(target.dataset.index);
     this.workingCopy.barAndPhases.phases.splice(idx, 1);
+    this.#markDirty();
     await this.render();
   }
 
@@ -1984,6 +2113,7 @@ export class BossEncounterEditor extends BaseApp {
     const phases = this.workingCopy.barAndPhases.phases;
     if (idx <= 0 || idx >= phases.length) return;
     [phases[idx - 1], phases[idx]] = [phases[idx], phases[idx - 1]];
+    this.#markDirty();
     await this.render();
   }
 
@@ -1993,6 +2123,7 @@ export class BossEncounterEditor extends BaseApp {
     const phases = this.workingCopy.barAndPhases.phases;
     if (idx < 0 || idx >= phases.length - 1) return;
     [phases[idx], phases[idx + 1]] = [phases[idx + 1], phases[idx]];
+    this.#markDirty();
     await this.render();
   }
 
@@ -2001,6 +2132,7 @@ export class BossEncounterEditor extends BaseApp {
     const phases = this.workingCopy.barAndPhases.mythic.phases;
     if (phases.length >= MAX_PHASES) return;
     phases.push(createBlankPhase(phases.length));
+    this.#markDirty();
     await this.render();
   }
 
@@ -2008,6 +2140,7 @@ export class BossEncounterEditor extends BaseApp {
     if (!this.workingCopy) return;
     const idx = Number(target.dataset.index);
     this.workingCopy.barAndPhases.mythic.phases.splice(idx, 1);
+    this.#markDirty();
     await this.render();
   }
 
@@ -2017,6 +2150,7 @@ export class BossEncounterEditor extends BaseApp {
     const phases = this.workingCopy.barAndPhases.mythic.phases;
     if (idx <= 0 || idx >= phases.length) return;
     [phases[idx - 1], phases[idx]] = [phases[idx], phases[idx - 1]];
+    this.#markDirty();
     await this.render();
   }
 
@@ -2026,6 +2160,7 @@ export class BossEncounterEditor extends BaseApp {
     const phases = this.workingCopy.barAndPhases.mythic.phases;
     if (idx < 0 || idx >= phases.length - 1) return;
     [phases[idx], phases[idx + 1]] = [phases[idx + 1], phases[idx]];
+    this.#markDirty();
     await this.render();
   }
 }

@@ -6,6 +6,7 @@
 import { t, tf } from "../i18n.mjs";
 
 const VALID_THEMES = new Set(["ember", "requiem", "prism", "nitrate"]);
+const GM_PANEL_POS_KEY = "boss-encounter.gmPanelPos";
 
 function resolveTheme(theme) {
   return VALID_THEMES.has(theme) ? theme : "ember";
@@ -42,6 +43,8 @@ export class GmPanelOverlay {
     this._onPointerMove = null;
     this._onPointerUp = null;
     this._telegraphShape = "circle";
+    this._stopConfirmTimer = null;
+    this._stopArmed = false;
   }
 
   /**
@@ -56,6 +59,7 @@ export class GmPanelOverlay {
     if (!this._root) {
       this._buildDom();
     }
+    this._restoreSavedPosition();
     this.update(panelState);
   }
 
@@ -73,8 +77,8 @@ export class GmPanelOverlay {
     const s = this._state;
 
     const theme = resolveTheme(s.theme);
-    for (const t of VALID_THEMES) {
-      this._root.classList.remove(`boss-encounter-theme-${t}`);
+    for (const themeName of VALID_THEMES) {
+      this._root.classList.remove(`boss-encounter-theme-${themeName}`);
     }
     this._root.classList.add(`boss-encounter-theme-${theme}`);
 
@@ -84,11 +88,13 @@ export class GmPanelOverlay {
       ? (s.activePhase.name ?? "")
       : (s.phaseName ?? s.activePhase ?? "");
     const isMythic = Boolean(s.isMythic ?? s.mythicActive);
+    const defaultPhaseLabel = t("BOSS_ENCOUNTER.Overlays.GmPanel.PhaseDefault", "Phase 1");
+    const mythicActiveLabel = t("BOSS_ENCOUNTER.Overlays.GmPanel.MythicActive", "Mythic Active");
 
     el.bossTitle.textContent = bossName;
     el.phaseStatus.textContent = isMythic
-      ? (activePhase ? `Mythic — ${activePhase}` : "Mythic Active")
-      : (activePhase || "Phase 1");
+      ? (activePhase ? `${mythicActiveLabel} — ${activePhase}` : mythicActiveLabel)
+      : (activePhase || defaultPhaseLabel);
 
     // HP readout & mini bar
     const hpObj = typeof s.hp === "object" && s.hp !== null ? s.hp : null;
@@ -100,22 +106,25 @@ export class GmPanelOverlay {
     el.hpText.textContent = hpMax > 0
       ? `${Math.max(0, Math.round(hpValue))} / ${Math.round(hpMax)} (${Math.round(pct)}%)`
       : `${Math.round(pct)}%`;
+    if (el.miniHpChip) {
+      el.miniHpChip.textContent = `${Math.round(pct)}%`;
+    }
 
     // Next Phase
     const next = s.nextPhase ?? null;
     if (next && (next.name || next.hpPercent !== undefined)) {
-      const nextName = next.name || "Next Phase";
+      const nextName = next.name || t("BOSS_ENCOUNTER.Overlays.GmPanel.NextPhase", "Next Phase");
       const nextPct = next.hpPercent !== undefined ? ` @ ${Math.round(Number(next.hpPercent))}%` : "";
       el.nextPhaseInfo.textContent = `${nextName}${nextPct}`;
       el.triggerPhaseBtn.disabled = false;
     } else {
-      el.nextPhaseInfo.textContent = "No remaining phases";
+      el.nextPhaseInfo.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.NoRemainingPhases", "No remaining phases");
       el.triggerPhaseBtn.disabled = false;
     }
 
     // Mythic button state
     if (isMythic) {
-      el.mythicBtn.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.MythicActive", "Mythic Active");
+      el.mythicBtn.textContent = mythicActiveLabel;
       el.mythicBtn.disabled = true;
     } else {
       el.mythicBtn.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.MythicNow", "Mythic State Now");
@@ -130,9 +139,10 @@ export class GmPanelOverlay {
   }
 
   /**
-   * Remove GM panel DOM and clean up drag listeners.
+   * Remove GM panel DOM and clean up drag listeners and timers.
    */
   hide() {
+    this._disarmStopConfirm();
     this._teardownDragListeners();
     if (this._root) {
       this._root.remove();
@@ -156,7 +166,7 @@ export class GmPanelOverlay {
       "boss-encounter-panel-glow",
       photosensitive ? "boss-encounter-photosensitive" : ""
     ].filter(Boolean).join(" ");
-    root.setAttribute("aria-label", "Boss Encounter GM Controls");
+    root.setAttribute("aria-label", t("BOSS_ENCOUNTER.Overlays.GmPanel.Title", "Boss Encounter GM Controls"));
 
     // Draggable header
     const header = document.createElement("div");
@@ -175,30 +185,39 @@ export class GmPanelOverlay {
     const headerBtns = document.createElement("div");
     headerBtns.className = "boss-encounter-gm-header-btns";
 
-    const dockBtn = document.createElement("button");
-    dockBtn.type = "button";
-    dockBtn.className = "boss-encounter-icon-btn";
-    dockBtn.title = "Dock bottom-left";
-    dockBtn.textContent = "↙";
-    dockBtn.addEventListener("click", (ev) => {
+    const miniHpChip = document.createElement("span");
+    miniHpChip.className = "boss-encounter-gm-mini-hp";
+    miniHpChip.textContent = "100%";
+
+    const resetPosBtn = document.createElement("button");
+    resetPosBtn.type = "button";
+    resetPosBtn.className = "boss-encounter-icon-btn";
+    resetPosBtn.title = t("BOSS_ENCOUNTER.Overlays.GmPanel.ResetPosition", "Reset panel position");
+    resetPosBtn.setAttribute("aria-label", resetPosBtn.title);
+    resetPosBtn.textContent = "⌖";
+    resetPosBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      root.style.left = "20px";
-      root.style.bottom = "20px";
-      root.style.top = "";
+      this._resetPosition();
     });
 
     const collapseBtn = document.createElement("button");
     collapseBtn.type = "button";
     collapseBtn.className = "boss-encounter-icon-btn";
-    collapseBtn.title = "Collapse / Expand";
-    collapseBtn.textContent = "−";
+    collapseBtn.title = t("BOSS_ENCOUNTER.Overlays.GmPanel.Minimize", "Minimize panel");
+    collapseBtn.setAttribute("aria-label", collapseBtn.title);
+    collapseBtn.textContent = "▾";
     collapseBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
       const collapsed = root.classList.toggle("is-collapsed");
-      collapseBtn.textContent = collapsed ? "+" : "−";
+      collapseBtn.textContent = collapsed ? "▴" : "▾";
+      const nextLabel = collapsed
+        ? t("BOSS_ENCOUNTER.Overlays.GmPanel.Expand", "Expand panel")
+        : t("BOSS_ENCOUNTER.Overlays.GmPanel.Minimize", "Minimize panel");
+      collapseBtn.title = nextLabel;
+      collapseBtn.setAttribute("aria-label", nextLabel);
     });
 
-    headerBtns.append(dockBtn, collapseBtn);
+    headerBtns.append(miniHpChip, resetPosBtn, collapseBtn);
     header.append(heading, headerBtns);
     this._bindDrag(header, root);
 
@@ -216,7 +235,7 @@ export class GmPanelOverlay {
     phaseLabel.className = "boss-encounter-gm-label";
     phaseLabel.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.ActivePhase", "Active Phase");
     const phaseStatus = document.createElement("span");
-    phaseStatus.textContent = "Phase 1";
+    phaseStatus.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.PhaseDefault", "Phase 1");
     phaseRow.append(phaseLabel, phaseStatus);
 
     const hpRow = document.createElement("div");
@@ -289,7 +308,7 @@ export class GmPanelOverlay {
     nextLabel.className = "boss-encounter-gm-label";
     nextLabel.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.NextPhase", "Next Phase");
     const nextPhaseInfo = document.createElement("span");
-    nextPhaseInfo.textContent = "None";
+    nextPhaseInfo.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.NoRemainingPhases", "No remaining phases");
     nextRow.append(nextLabel, nextPhaseInfo);
 
     const triggerPhaseBtn = document.createElement("button");
@@ -458,7 +477,7 @@ export class GmPanelOverlay {
     reinfList.className = "boss-encounter-reinf-list";
     reinfSec.append(reinfLabel, reinfList);
 
-    // Section 5: Stop Encounter
+    // Section 5: Stop Encounter (2-click confirmation)
     const stopSec = document.createElement("div");
     stopSec.className = "boss-encounter-gm-section";
     const stopBtn = document.createElement("button");
@@ -466,7 +485,7 @@ export class GmPanelOverlay {
     stopBtn.className = "boss-encounter-btn boss-encounter-btn-danger";
     stopBtn.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.StopEncounter", "Stop Encounter");
     stopBtn.addEventListener("click", () => {
-      this._callbacks.onStopEncounter?.();
+      this._handleStopClick();
     });
     stopSec.appendChild(stopBtn);
 
@@ -477,6 +496,7 @@ export class GmPanelOverlay {
     this._root = root;
     this._elements = {
       bossTitle,
+      miniHpChip,
       phaseStatus,
       hpText,
       hpFill,
@@ -490,8 +510,91 @@ export class GmPanelOverlay {
       legResPips,
       lairBtn,
       reinfSec,
-      reinfList
+      reinfList,
+      stopBtn
     };
+  }
+
+  _handleStopClick() {
+    const { stopBtn } = this._elements;
+    if (this._stopArmed) {
+      this._disarmStopConfirm();
+      this._callbacks.onStopEncounter?.();
+      return;
+    }
+
+    this._stopArmed = true;
+    if (stopBtn) {
+      stopBtn.classList.add("is-confirming");
+      stopBtn.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.ConfirmStop", "Click again to confirm");
+    }
+    this._stopConfirmTimer = setTimeout(() => {
+      this._disarmStopConfirm();
+    }, 3200);
+  }
+
+  _disarmStopConfirm() {
+    this._stopArmed = false;
+    if (this._stopConfirmTimer !== null) {
+      clearTimeout(this._stopConfirmTimer);
+      this._stopConfirmTimer = null;
+    }
+    const { stopBtn } = this._elements;
+    if (stopBtn) {
+      stopBtn.classList.remove("is-confirming");
+      stopBtn.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.StopEncounter", "Stop Encounter");
+    }
+  }
+
+  _clampPosition(left, top) {
+    if (!this._root) return { left, top };
+    const winW = globalThis.window?.innerWidth ?? 1024;
+    const winH = globalThis.window?.innerHeight ?? 768;
+    const width = this._root.offsetWidth || 356;
+    const height = this._root.offsetHeight || 220;
+    const maxX = Math.max(8, winW - width - 8);
+    const maxY = Math.max(8, winH - height - 8);
+    return {
+      left: Math.max(8, Math.min(maxX, Number(left) || 20)),
+      top: Math.max(8, Math.min(maxY, Number(top) || 20))
+    };
+  }
+
+  _restoreSavedPosition() {
+    if (!this._root) return;
+    try {
+      const raw = globalThis.localStorage?.getItem?.(GM_PANEL_POS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Number.isFinite(parsed?.left) && Number.isFinite(parsed?.top)) {
+        const clamped = this._clampPosition(parsed.left, parsed.top);
+        this._root.style.left = `${clamped.left}px`;
+        this._root.style.top = `${clamped.top}px`;
+        this._root.style.bottom = "auto";
+      }
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
+
+  _savePosition(left, top) {
+    try {
+      globalThis.localStorage?.setItem?.(GM_PANEL_POS_KEY, JSON.stringify({ left, top }));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  _resetPosition() {
+    try {
+      globalThis.localStorage?.removeItem?.(GM_PANEL_POS_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    if (!this._root) return;
+    this._root.style.left = "20px";
+    this._root.style.bottom = "20px";
+    this._root.style.top = "";
   }
 
   _renderLegendary(legendary) {
@@ -565,7 +668,7 @@ export class GmPanelOverlay {
       const empty = document.createElement("div");
       empty.style.fontSize = "0.76rem";
       empty.style.color = "var(--be-text-muted)";
-      empty.textContent = "No reinforcement groups configured.";
+      empty.textContent = t("BOSS_ENCOUNTER.Overlays.GmPanel.NoReinforcements", "No reinforcement groups configured.");
       reinfList.appendChild(empty);
       return;
     }
@@ -618,15 +721,22 @@ export class GmPanelOverlay {
 
     this._onPointerMove = (ev) => {
       if (!this._dragState || !this._root) return;
-      const maxX = Math.max(0, (globalThis.window?.innerWidth ?? 1024) - this._root.offsetWidth);
-      const maxY = Math.max(0, (globalThis.window?.innerHeight ?? 768) - this._root.offsetHeight);
-      const nextX = Math.max(0, Math.min(maxX, ev.clientX - this._dragState.offsetX));
-      const nextY = Math.max(0, Math.min(maxY, ev.clientY - this._dragState.offsetY));
-      this._root.style.left = `${nextX}px`;
-      this._root.style.top = `${nextY}px`;
+      const clamped = this._clampPosition(
+        ev.clientX - this._dragState.offsetX,
+        ev.clientY - this._dragState.offsetY
+      );
+      this._root.style.left = `${clamped.left}px`;
+      this._root.style.top = `${clamped.top}px`;
     };
 
     this._onPointerUp = () => {
+      if (this._dragState && this._root) {
+        const left = parseFloat(this._root.style.left);
+        const top = parseFloat(this._root.style.top);
+        if (Number.isFinite(left) && Number.isFinite(top)) {
+          this._savePosition(Math.round(left), Math.round(top));
+        }
+      }
       this._dragState = null;
     };
 

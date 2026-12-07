@@ -287,6 +287,7 @@ export class Dice3DCanvas {
     this._quat = [...initialQuat];
     this._settledTargetQuat = [...initialQuat];
     this._settled = false;
+    this._manualInspect = false;
     this._currentFace = 20;
     this._displayOverride = "d20";
     this._highlightType = null; // "crit" | "fumble" | null
@@ -379,11 +380,27 @@ export class Dice3DCanvas {
     this._displayOverride = labelOverride;
     this._anim = null;
     this._settled = true;
+    this._manualInspect = false;
     const target = this._geometry.faceByNumber.get(clamped);
     if (target) {
       this._settledTargetQuat = [...target.targetQuat];
       this._quat = [...target.targetQuat];
     }
+    this._draw();
+  }
+
+  /**
+   * Rotate the die interactively from pointer drag deltas (dx, dy) and pause drift while inspecting.
+   */
+  rotateByDrag(dx = 0, dy = 0) {
+    if (this._destroyed) return;
+    const yaw = (Number(dx) || 0) * 0.012;
+    const pitch = (Number(dy) || 0) * 0.012;
+    if (yaw === 0 && pitch === 0) return;
+    const qYaw = quatFromAxisAngle([0, 1, 0], yaw);
+    const qPitch = quatFromAxisAngle([1, 0, 0], pitch);
+    this._quat = quatNormalize(quatMul(qYaw, quatMul(qPitch, this._quat)));
+    this._manualInspect = true;
     this._draw();
   }
 
@@ -395,6 +412,7 @@ export class Dice3DCanvas {
     this._displayOverride = null;
     this._highlightType = null;
     this._settled = false;
+    this._manualInspect = false;
     this._landingAt = 0;
     if (this._photosensitive) {
       this._draw();
@@ -421,6 +439,7 @@ export class Dice3DCanvas {
     const face = this._geometry.faceByNumber.get(clamped);
     const targetQuat = face ? [...face.targetQuat] : [1, 0, 0, 0];
     this._settledTargetQuat = [...targetQuat];
+    this._manualInspect = false;
 
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
     if (isCrit || clamped === 20) {
@@ -495,6 +514,9 @@ export class Dice3DCanvas {
 
   _step(now, dt) {
     if (!this._anim) {
+      if (this._manualInspect) {
+        return;
+      }
       if (this._settled) {
         if (this._photosensitive) {
           this._quat = [...this._settledTargetQuat];

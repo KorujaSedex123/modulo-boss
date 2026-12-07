@@ -88,7 +88,8 @@
         "SetCustomHpPath": "Definir Caminho de PV",
         "Settings": "Configurações do Módulo",
         "StopAudio": "Parar Todo o Áudio",
-        "CreateNew": "+ Cadastrar Novo Chefão"
+        "CreateNew": "+ Cadastrar Novo Chefão",
+        "SearchPlaceholder": "Filtrar chefões..."
       },
       "TopBar": {
         "NamePlaceholder": "Nome do Chefão...",
@@ -96,6 +97,8 @@
         "ApplyBossProfileTitle": "Vincular o token NPC selecionado na cena ativa",
         "PreviewOnly": "Pré-visualizar (Só GM)",
         "Save": "Salvar",
+        "Unsaved": "Não salvo",
+        "SaveShortcut": "Salvar (Ctrl+S)",
         "Duplicate": "Duplicar",
         "Delete": "Excluir"
       },
@@ -374,6 +377,7 @@
         "ManualInput": "Manual",
         "RollD20": "Rolar d20",
         "RollHint": "Clique no d20 ou digite o total da mesa.",
+        "ShortcutHint": "Espaço ou R para rolar · Arraste o d20 para girar",
         "ControlsHeading": "Controles de Combate",
         "PublicRolls": "Rolagens Públicas de Monstros",
         "RollSelectedNpcs": "Rolar NPCs Selecionados",
@@ -385,13 +389,16 @@
         "MythicAwakening": "Despertar Mítico",
         "PhaseAnnouncement": "Nova Fase",
         "LegendaryActions": "AL",
-        "LegendaryResistances": "RL"
+        "LegendaryResistances": "RL",
+        "TempHpLabel": "Escudo / PV Temp"
       },
       "GmPanel": {
         "Title": "Diretor de Batalha do Chefe",
         "ActivePhase": "Fase Ativa",
+        "PhaseDefault": "Fase 1",
         "BossHp": "PV do Chefe",
         "NextPhase": "Próxima Fase",
+        "NoRemainingPhases": "Sem fases restantes",
         "Apply": "Aplicar",
         "TriggerPhase": "Ativar Fase",
         "PreviewTerrain": "Pré-visualizar Terreno",
@@ -412,9 +419,14 @@
         "TriggerLair": "Ativar Ação de Covil",
         "TriggerLairInit": "⚡ Ação de Covil (Inic {init})",
         "Reinforcements": "Reforços",
+        "NoReinforcements": "Nenhum grupo de reforços configurado.",
         "Summon": "Invocar",
         "Revealed": "Revelado",
         "StopEncounter": "Encerrar Encontro",
+        "ConfirmStop": "Clique novamente para confirmar",
+        "Minimize": "Minimizar painel",
+        "Expand": "Expandir painel",
+        "ResetPosition": "Restaurar posição",
         "CustomDelta": "PV personalizado (ex.: -35)"
       },
       "Ending": {

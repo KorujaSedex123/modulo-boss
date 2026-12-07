@@ -105,11 +105,19 @@
 }
 
 .boss-encounter-theme-prism .boss-encounter-panel-glow {
-  box-shadow: 0 0 28px rgba(94, 232, 255, 0.14), inset 0 0 18px rgba(224, 86, 253, 0.08);
+  box-shadow: 0 0 28px rgba(94, 232, 255, 0.14), inset 0 0 18px rgba(224, 86, 253, 0.08), inset 0 1px 0 rgba(190, 248, 255, 0.16);
 }
 
 .boss-encounter-theme-requiem .boss-encounter-panel-glow {
-  box-shadow: 0 0 28px rgba(143, 92, 230, 0.16), inset 0 0 18px rgba(212, 205, 242, 0.06);
+  box-shadow: 0 0 28px rgba(143, 92, 230, 0.16), inset 0 0 18px rgba(212, 205, 242, 0.06), inset 0 1px 0 rgba(226, 218, 255, 0.14);
+}
+
+.boss-encounter-theme-ember .boss-encounter-panel-glow {
+  box-shadow: 0 0 28px rgba(240, 132, 42, 0.14), inset 0 0 18px rgba(217, 59, 43, 0.08), inset 0 1px 0 rgba(255, 224, 178, 0.14);
+}
+
+.boss-encounter-theme-nitrate .boss-encounter-panel-glow {
+  box-shadow: 0 0 26px rgba(216, 180, 114, 0.14), inset 0 0 18px rgba(156, 113, 56, 0.08), inset 0 1px 0 rgba(250, 238, 212, 0.14);
 }
 
 /* ==========================================================================

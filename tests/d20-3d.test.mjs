@@ -119,11 +119,42 @@ test("Dice3DCanvas settles and stays locked around targetQuat after setFace and 
   die.destroy();
 });
 
+test("Dice3DCanvas.rotateByDrag updates _quat cleanly as a unit quaternion and works headlessly", () => {
+  const die = new Dice3DCanvas(null, { size: 176, photosensitive: false });
+  die.setFace(12);
+  const before = [...die._quat];
+
+  assert.doesNotThrow(() => die.rotateByDrag(45, -30));
+  assert.equal(die._manualInspect, true);
+
+  const norm = Math.hypot(die._quat[0], die._quat[1], die._quat[2], die._quat[3]);
+  assert.ok(Math.abs(norm - 1) < 1e-6, `Expected unit quaternion, got norm=${norm}`);
+  const dot = Math.abs(
+    before[0] * die._quat[0] +
+    before[1] * die._quat[1] +
+    before[2] * die._quat[2] +
+    before[3] * die._quat[3]
+  );
+  assert.ok(dot < 0.99, "rotateByDrag should visibly change orientation");
+
+  // While inspecting, _step does not drift orientation away
+  const inspected = [...die._quat];
+  die._step(5000, 0.016);
+  for (let i = 0; i < 4; i++) {
+    assert.ok(Math.abs(die._quat[i] - inspected[i]) < 1e-6);
+  }
+
+  // Zero delta is a clean no-op
+  assert.doesNotThrow(() => die.rotateByDrag(0, 0));
+  die.destroy();
+});
+
 test("Dice3DCanvas operates safely in headless Node without DOM", () => {
   const die = new Dice3DCanvas(null, { size: 176, photosensitive: false });
   assert.doesNotThrow(() => die.setFace(14));
   assert.doesNotThrow(() => die.startPreRoll());
   assert.doesNotThrow(() => die.rollTo(20, { isCrit: true }));
+  assert.doesNotThrow(() => die.rotateByDrag(12, 8));
   assert.doesNotThrow(() => die.setPhotosensitive(true));
   assert.doesNotThrow(() => die.refreshTheme());
   assert.doesNotThrow(() => die.destroy());

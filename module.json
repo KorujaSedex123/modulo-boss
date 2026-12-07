@@ -2,7 +2,7 @@
   "id": "boss-encounter",
   "title": "Boss Encounter",
   "description": "Cinematic boss encounters for Foundry VTT v14 with custom WebGL/PIXI shaders, multi-stage initiative, shared boss HP bar, phase thresholds, mythic transitions, and hidden reinforcements.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14",

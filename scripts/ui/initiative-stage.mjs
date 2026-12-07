@@ -41,6 +41,11 @@ export class InitiativeStageOverlay {
     this._dice3d = null;
     this._activeTargetId = null;
     this._lastAnimatedSeq = 0;
+    this._dragState = null;
+    this._suppressNextD20Click = false;
+    this._onPointerMove = null;
+    this._onPointerUp = null;
+    this._onKeyDown = null;
     this._elements = {};
   }
 
@@ -104,6 +109,7 @@ export class InitiativeStageOverlay {
    * Hide and clean up all DOM nodes, 3D canvas, and timers.
    */
   hide() {
+    this._teardownInteractionListeners();
     if (this._rollAnimTimer !== null) {
       clearTimeout(this._rollAnimTimer);
       this._rollAnimTimer = null;
@@ -121,6 +127,8 @@ export class InitiativeStageOverlay {
     this._selectedNpcIds.clear();
     this._activeTargetId = null;
     this._lastAnimatedSeq = 0;
+    this._dragState = null;
+    this._suppressNextD20Click = false;
   }
 
   _applyThemeClass(theme) {
@@ -199,7 +207,24 @@ export class InitiativeStageOverlay {
     const canvasHost = document.createElement("div");
     canvasHost.className = "boss-encounter-d20-canvas-host";
     d20Btn.appendChild(canvasHost);
-    d20Btn.addEventListener("click", () => this._handleRollClick(false));
+    d20Btn.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0) return;
+      this._dragState = {
+        pointerId: ev.pointerId,
+        startX: ev.clientX,
+        startY: ev.clientY,
+        lastX: ev.clientX,
+        lastY: ev.clientY,
+        moved: false
+      };
+    });
+    d20Btn.addEventListener("click", () => {
+      if (this._suppressNextD20Click) {
+        this._suppressNextD20Click = false;
+        return;
+      }
+      this._handleRollClick(false);
+    });
     pedestal.append(aura, d20Btn);
 
     const d20Value = document.createElement("div");
@@ -260,7 +285,14 @@ export class InitiativeStageOverlay {
     statusLine.className = "boss-encounter-roll-status";
     statusLine.textContent = t("BOSS_ENCOUNTER.Overlays.Initiative.RollHint", "Click the d20 or enter a tabletop total.");
 
-    colDie.append(dieTitle, targetPill, pedestal, d20Value, modesWrap, manualRow, statusLine);
+    const shortcutHint = document.createElement("div");
+    shortcutHint.className = "boss-encounter-shortcut-hint";
+    shortcutHint.textContent = t(
+      "BOSS_ENCOUNTER.Overlays.Initiative.ShortcutHint",
+      "Space or R to roll · Drag d20 to inspect"
+    );
+
+    colDie.append(dieTitle, targetPill, pedestal, d20Value, modesWrap, manualRow, statusLine, shortcutHint);
 
     // Column 3: Combat Controls
     const colCtrl = document.createElement("section");
@@ -331,6 +363,7 @@ export class InitiativeStageOverlay {
     document.body.appendChild(root);
 
     this._dice3d = new Dice3DCanvas(canvasHost, { size: 176, photosensitive });
+    this._bindInteractionListeners();
 
     this._root = root;
     this._elements = {
@@ -711,5 +744,71 @@ export class InitiativeStageOverlay {
     }
 
     this._callbacks.onRoll?.(payload);
+  }
+
+  _bindInteractionListeners() {
+    this._teardownInteractionListeners();
+
+    this._onPointerMove = (ev) => {
+      if (!this._dragState || ev.pointerId !== this._dragState.pointerId) return;
+      const dx = ev.clientX - this._dragState.lastX;
+      const dy = ev.clientY - this._dragState.lastY;
+      if (!this._dragState.moved) {
+        const dist = Math.hypot(ev.clientX - this._dragState.startX, ev.clientY - this._dragState.startY);
+        if (dist > 6) {
+          this._dragState.moved = true;
+        }
+      }
+      if (this._dragState.moved) {
+        this._dice3d?.rotateByDrag(dx, dy);
+      }
+      this._dragState.lastX = ev.clientX;
+      this._dragState.lastY = ev.clientY;
+    };
+
+    this._onPointerUp = (ev) => {
+      if (!this._dragState || ev.pointerId !== this._dragState.pointerId) return;
+      if (this._dragState.moved) {
+        this._suppressNextD20Click = true;
+        setTimeout(() => {
+          this._suppressNextD20Click = false;
+        }, 0);
+      }
+      this._dragState = null;
+    };
+
+    this._onKeyDown = (ev) => {
+      if (!this._root) return;
+      const key = ev.key;
+      const isRollKey = key === " " || ev.code === "Space" || key === "r" || key === "R";
+      if (!isRollKey) return;
+      const tag = ev.target?.tagName?.toUpperCase?.() ?? "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || ev.target?.isContentEditable) {
+        return;
+      }
+      ev.preventDefault();
+      this._handleRollClick(false);
+    };
+
+    globalThis.window?.addEventListener?.("pointermove", this._onPointerMove);
+    globalThis.window?.addEventListener?.("pointerup", this._onPointerUp);
+    globalThis.window?.addEventListener?.("pointercancel", this._onPointerUp);
+    globalThis.window?.addEventListener?.("keydown", this._onKeyDown);
+  }
+
+  _teardownInteractionListeners() {
+    if (this._onPointerMove) {
+      globalThis.window?.removeEventListener?.("pointermove", this._onPointerMove);
+      this._onPointerMove = null;
+    }
+    if (this._onPointerUp) {
+      globalThis.window?.removeEventListener?.("pointerup", this._onPointerUp);
+      globalThis.window?.removeEventListener?.("pointercancel", this._onPointerUp);
+      this._onPointerUp = null;
+    }
+    if (this._onKeyDown) {
+      globalThis.window?.removeEventListener?.("keydown", this._onKeyDown);
+      this._onKeyDown = null;
+    }
   }
 }

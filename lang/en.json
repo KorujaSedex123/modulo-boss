@@ -88,7 +88,8 @@
         "SetCustomHpPath": "Set Custom HP Path",
         "Settings": "Module Settings",
         "StopAudio": "Stop All Audio",
-        "CreateNew": "+ Register New Boss"
+        "CreateNew": "+ Register New Boss",
+        "SearchPlaceholder": "Filter bosses..."
       },
       "TopBar": {
         "NamePlaceholder": "Boss Encounter Name...",
@@ -96,6 +97,8 @@
         "ApplyBossProfileTitle": "Bind selected NPC token on the active scene",
         "PreviewOnly": "Preview (GM Only)",
         "Save": "Save",
+        "Unsaved": "Unsaved",
+        "SaveShortcut": "Save (Ctrl+S)",
         "Duplicate": "Duplicate",
         "Delete": "Delete"
       },
@@ -374,6 +377,7 @@
         "ManualInput": "Manual",
         "RollD20": "Roll d20",
         "RollHint": "Click the d20 or enter a tabletop total.",
+        "ShortcutHint": "Space or R to roll · Drag d20 to inspect",
         "ControlsHeading": "Combat Controls",
         "PublicRolls": "Public Monster Rolls",
         "RollSelectedNpcs": "Roll Selected NPCs",
@@ -385,13 +389,16 @@
         "MythicAwakening": "Mythic Awakening",
         "PhaseAnnouncement": "New Phase",
         "LegendaryActions": "LA",
-        "LegendaryResistances": "LR"
+        "LegendaryResistances": "LR",
+        "TempHpLabel": "Shield / Temp HP"
       },
       "GmPanel": {
         "Title": "GM Battle Director",
         "ActivePhase": "Active Phase",
+        "PhaseDefault": "Phase 1",
         "BossHp": "Boss HP",
         "NextPhase": "Next Phase",
+        "NoRemainingPhases": "No remaining phases",
         "Apply": "Apply",
         "TriggerPhase": "Trigger Phase",
         "PreviewTerrain": "Preview Terrain",
@@ -412,9 +419,14 @@
         "TriggerLair": "Trigger Lair Action",
         "TriggerLairInit": "⚡ Lair Action (Init {init})",
         "Reinforcements": "Reinforcements",
+        "NoReinforcements": "No reinforcement groups configured.",
         "Summon": "Summon",
         "Revealed": "Summoned",
         "StopEncounter": "Stop Encounter",
+        "ConfirmStop": "Click again to confirm",
+        "Minimize": "Minimize panel",
+        "Expand": "Expand panel",
+        "ResetPosition": "Reset panel position",
         "CustomDelta": "Custom HP delta (e.g. -35)"
       },
       "Ending": {

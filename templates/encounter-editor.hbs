@@ -1,4 +1,4 @@
-<div class="boss-encounter-editor-shell">
+<div class="boss-encounter-editor-shell {{#if encounter.look.theme}}boss-encounter-theme-{{encounter.look.theme}}{{else}}boss-encounter-theme-ember{{/if}}" data-editor-shell>
   <!-- COLUMN 1: LEFT NAVIGATION SIDEBAR -->
   <aside class="boss-encounter-sidebar-left">
     <div class="boss-encounter-brand">
@@ -14,7 +14,20 @@
     <div class="boss-encounter-nav">
       <!-- LIBRARY -->
       <div>
-        <div class="boss-encounter-nav-section-title">{{localize "BOSS_ENCOUNTER.Editor.Sidebar.Library"}}</div>
+        <div class="boss-encounter-nav-section-header">
+          <div class="boss-encounter-nav-section-title">{{localize "BOSS_ENCOUNTER.Editor.Sidebar.Library"}}</div>
+          <span class="boss-encounter-count-badge">{{encounters.length}}</span>
+        </div>
+        <div class="boss-encounter-search-wrap">
+          <i class="fa-solid fa-magnifying-glass boss-encounter-search-icon"></i>
+          <input
+            type="search"
+            class="boss-encounter-input boss-encounter-search-input"
+            data-library-search
+            value="{{searchQuery}}"
+            placeholder="{{localize 'BOSS_ENCOUNTER.Editor.Sidebar.SearchPlaceholder'}}"
+          />
+        </div>
         <div class="boss-encounter-nav-list">
           {{#if encounters.length}}
             {{#each encounters}}
@@ -129,8 +142,10 @@
           <button type="button" class="boss-encounter-btn" data-action="previewEncounter">
             <i class="fa-solid fa-eye"></i> {{localize "BOSS_ENCOUNTER.Editor.TopBar.PreviewOnly"}}
           </button>
-          <button type="button" class="boss-encounter-btn boss-encounter-btn-primary" data-action="saveEncounter">
-            <i class="fa-solid fa-floppy-disk"></i> {{localize "BOSS_ENCOUNTER.Editor.TopBar.Save"}}
+          <button type="button" class="boss-encounter-btn boss-encounter-btn-primary" data-action="saveEncounter" title="{{localize 'BOSS_ENCOUNTER.Editor.TopBar.SaveShortcut'}}">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>{{localize "BOSS_ENCOUNTER.Editor.TopBar.Save"}}</span>
+            <span class="boss-encounter-dirty-badge {{#if isDirty}}is-visible{{/if}}" data-dirty-badge>{{localize "BOSS_ENCOUNTER.Editor.TopBar.Unsaved"}}</span>
           </button>
         </div>
       </header>

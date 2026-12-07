@@ -1,6 +1,6 @@
 /**
  * @fileoverview Shared Top-Center Boss HP Bar HUD with phase markers, delayed damage trail,
- * mythic indicator, and phase announcement banner.
+ * temp HP shield overlay, floating damage/heal delta chips, mythic indicator, and phase announcement banner.
  * Pure ES module using native DOM only (no jQuery).
  */
 
@@ -38,7 +38,9 @@ export class BossBarOverlay {
     this._root = null;
     this._state = {};
     this._lastPct = 100;
+    this._lastHpValue = null;
     this._bannerTimer = null;
+    this._deltaTimers = new Set();
     this._elements = {};
   }
 
@@ -60,7 +62,7 @@ export class BossBarOverlay {
   }
 
   /**
-   * Update boss bar HP, phase markers, mythic status, and theme.
+   * Update boss bar HP, temp HP shield, delta chips, phase markers, mythic status, and theme.
    * @param {object} barState
    */
   update(barState = {}) {
@@ -75,16 +77,19 @@ export class BossBarOverlay {
 
     this._state = { ...this._state, ...barState };
     const s = this._state;
+    const photosensitive = isPhotosensitive();
 
     const theme = resolveTheme(s.theme);
-    for (const t of VALID_THEMES) {
-      this._root.classList.remove(`boss-encounter-theme-${t}`);
+    for (const themeName of VALID_THEMES) {
+      this._root.classList.remove(`boss-encounter-theme-${themeName}`);
     }
     this._root.classList.add(`boss-encounter-theme-${theme}`);
+    this._root.classList.toggle("boss-encounter-photosensitive", photosensitive);
 
     const hpObj = typeof s.hp === "object" && s.hp !== null ? s.hp : null;
     const hpValue = Number(hpObj?.value ?? s.hpValue ?? s.value ?? (typeof s.hp === "number" ? s.hp : 0));
     const hpMax = Number(hpObj?.max ?? s.hpMax ?? s.max ?? s.maxHp ?? 0);
+    const tempHp = Math.max(0, Number(hpObj?.temp ?? s.tempHp ?? 0) || 0);
     const rawPct = hpObj?.percent ?? s.hpPercent ?? s.percent ?? (hpMax > 0 ? (hpValue / hpMax) * 100 : 100);
     const pct = clampPct(rawPct);
 
@@ -97,6 +102,7 @@ export class BossBarOverlay {
 
     const el = this._elements;
     el.shell.classList.toggle("is-mythic", isMythic);
+    el.shell.classList.toggle("is-critical", pct > 0 && pct <= 25);
     el.name.textContent = bossName;
     el.phase.textContent = phaseText;
     el.phase.style.display = phaseText ? "inline" : "none";
@@ -122,6 +128,31 @@ export class BossBarOverlay {
       el.exactReadout.style.display = "none";
     }
 
+    // Temp HP / Shield overlay & badge
+    if (tempHp > 0 && Number.isFinite(hpMax) && hpMax > 0) {
+      const tempPct = Math.min(100, (tempHp / hpMax) * 100);
+      el.hpTemp.style.display = "block";
+      el.hpTemp.style.width = `${tempPct}%`;
+      el.tempBadge.style.display = "inline-flex";
+      el.tempBadge.textContent = `+${Math.round(tempHp)}`;
+      el.tempBadge.title = t("BOSS_ENCOUNTER.Overlays.BossBar.TempHpLabel", "Shield / Temp HP");
+    } else {
+      el.hpTemp.style.display = "none";
+      el.hpTemp.style.width = "0%";
+      el.tempBadge.style.display = "none";
+    }
+
+    // Floating Damage / Heal Delta Chip (skip initial show when _lastHpValue is null)
+    if (Number.isFinite(hpValue)) {
+      if (this._lastHpValue !== null) {
+        const delta = Math.round(hpValue - this._lastHpValue);
+        if (delta !== 0) {
+          this._spawnDeltaChip(delta, photosensitive);
+        }
+      }
+      this._lastHpValue = hpValue;
+    }
+
     // Delayed damage trail: if HP increased, snap trail to new pct; if decreased, trail animates via CSS delay
     if (pct > this._lastPct) {
       el.hpTrail.style.transition = "none";
@@ -132,11 +163,29 @@ export class BossBarOverlay {
       el.hpTrail.style.width = `${pct}%`;
     }
     el.hpFill.style.width = `${pct}%`;
+    el.hpFill.classList.toggle("is-shimmer", !photosensitive && pct > 0);
     this._lastPct = pct;
 
     // Phase threshold markers
-    this._renderPhaseMarkers(Array.isArray(s.phases) ? s.phases : []);
+    this._renderPhaseMarkers(Array.isArray(s.phases) ? s.phases : [], pct);
     this._renderLegendaryPips(s.legendary ?? null);
+  }
+
+  _spawnDeltaChip(delta, photosensitive) {
+    const { deltaAnchor } = this._elements;
+    if (!deltaAnchor) return;
+
+    const chip = document.createElement("span");
+    chip.className = `boss-encounter-hp-delta ${delta < 0 ? "is-damage" : "is-heal"}`;
+    chip.textContent = delta > 0 ? `+${delta}` : String(delta);
+    deltaAnchor.appendChild(chip);
+
+    const ttlMs = photosensitive ? 650 : 1150;
+    const timerId = setTimeout(() => {
+      this._deltaTimers.delete(timerId);
+      chip.remove();
+    }, ttlMs);
+    this._deltaTimers.add(timerId);
   }
 
   /**
@@ -153,8 +202,8 @@ export class BossBarOverlay {
 
     if (phaseData.theme) {
       const theme = resolveTheme(phaseData.theme);
-      for (const t of VALID_THEMES) {
-        this._root.classList.remove(`boss-encounter-theme-${t}`);
+      for (const themeName of VALID_THEMES) {
+        this._root.classList.remove(`boss-encounter-theme-${themeName}`);
       }
       this._root.classList.add(`boss-encounter-theme-${theme}`);
     }
@@ -184,19 +233,25 @@ export class BossBarOverlay {
   }
 
   /**
-   * Hide and remove the boss bar and any active phase announcement.
+   * Hide and remove the boss bar and any active phase announcement / delta timers.
    */
   hide() {
     if (this._bannerTimer !== null) {
       clearTimeout(this._bannerTimer);
       this._bannerTimer = null;
     }
+    for (const timerId of this._deltaTimers) {
+      clearTimeout(timerId);
+    }
+    this._deltaTimers.clear();
+
     if (this._root) {
       this._root.remove();
       this._root = null;
     }
     this._elements = {};
     this._lastPct = 100;
+    this._lastHpValue = null;
   }
 
   _buildDom() {
@@ -257,11 +312,16 @@ export class BossBarOverlay {
 
     const readouts = document.createElement("div");
     readouts.className = "boss-encounter-bar-readouts";
+    const deltaAnchor = document.createElement("span");
+    deltaAnchor.className = "boss-encounter-delta-anchor";
+    const tempBadge = document.createElement("span");
+    tempBadge.className = "boss-encounter-temp-badge";
+    tempBadge.style.display = "none";
     const exactReadout = document.createElement("span");
     exactReadout.className = "boss-encounter-bar-exact";
     const pctReadout = document.createElement("span");
     pctReadout.className = "boss-encounter-bar-pct";
-    readouts.append(exactReadout, pctReadout);
+    readouts.append(deltaAnchor, tempBadge, exactReadout, pctReadout);
 
     topRow.append(titles, readouts);
 
@@ -271,6 +331,9 @@ export class BossBarOverlay {
     hpTrail.className = "boss-encounter-hp-trail";
     const hpFill = document.createElement("div");
     hpFill.className = "boss-encounter-hp-fill";
+    const hpTemp = document.createElement("div");
+    hpTemp.className = "boss-encounter-hp-temp";
+    hpTemp.style.display = "none";
     const hpSegments = document.createElement("div");
     hpSegments.className = "boss-encounter-hp-segments";
     const markersLayer = document.createElement("div");
@@ -280,7 +343,7 @@ export class BossBarOverlay {
     legendaryRow.className = "boss-encounter-legendary-row";
     legendaryRow.style.display = "none";
 
-    hpTrack.append(hpTrail, hpFill, hpSegments, markersLayer);
+    hpTrack.append(hpTrail, hpFill, hpTemp, hpSegments, markersLayer);
     main.append(topRow, hpTrack, legendaryRow);
     shell.append(portraitWrap, main);
     root.append(banner, shell);
@@ -297,10 +360,13 @@ export class BossBarOverlay {
       name: nameEl,
       phase: phaseEl,
       mythicBadge,
+      deltaAnchor,
+      tempBadge,
       exactReadout,
       pctReadout,
       hpTrail,
       hpFill,
+      hpTemp,
       markersLayer,
       legendaryRow
     };
@@ -361,7 +427,7 @@ export class BossBarOverlay {
     }
   }
 
-  _renderPhaseMarkers(phases) {
+  _renderPhaseMarkers(phases, currentPct) {
     const { markersLayer } = this._elements;
     if (!markersLayer) return;
     markersLayer.replaceChildren();
@@ -372,10 +438,11 @@ export class BossBarOverlay {
       const marker = document.createElement("div");
       marker.className = "boss-encounter-phase-marker";
       if (phase.triggered) marker.classList.add("is-triggered");
+      if (currentPct <= pct) marker.classList.add("is-crossed");
       marker.style.left = `${clampPct(pct)}%`;
-      if (phase.name) {
-        marker.title = `${phase.name} (${Math.round(pct)}%)`;
-      }
+      marker.title = phase.name
+        ? `${phase.name} (${Math.round(pct)}%)`
+        : `${Math.round(pct)}%`;
       markersLayer.appendChild(marker);
     }
   }
