@@ -123,3 +123,27 @@ test("packageRelease builds module.json and non-empty boss-encounter.zip in temp
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("resolveReleaseConfig ignores branch GITHUB_REF_NAME like main and reads tag GITHUB_REF_NAME", () => {
+  const branchConfig = resolveReleaseConfig({
+    rootDir: process.cwd(),
+    env: {
+      GITHUB_REF_TYPE: "branch",
+      GITHUB_REF_NAME: "main",
+      INPUT_VERSION: ""
+    },
+    baseManifest: BASE_MANIFEST
+  });
+  assert.equal(branchConfig.rawVersion, "1.0.0");
+
+  const tagConfig = resolveReleaseConfig({
+    rootDir: process.cwd(),
+    env: {
+      GITHUB_REF_TYPE: "tag",
+      GITHUB_REF_NAME: "v1.2.3",
+      INPUT_VERSION: ""
+    },
+    baseManifest: BASE_MANIFEST
+  });
+  assert.equal(tagConfig.rawVersion, "1.2.3");
+});

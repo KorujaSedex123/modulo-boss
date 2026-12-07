@@ -69,9 +69,14 @@ export function resolveReleaseConfig({
   const manifestPath = path.join(resolvedRoot, "module.json");
   const loadedManifest = baseManifest ?? JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
-  const refTag = String(env?.GITHUB_REF_NAME || "").replace(/^v/i, "").trim();
+  const inputVersion = String(env?.INPUT_VERSION ?? "").trim();
+  const refType = String(env?.GITHUB_REF_TYPE ?? "").trim().toLowerCase();
+  const rawRefName = String(env?.GITHUB_REF_NAME ?? "").trim();
+  const cleanRef = rawRefName.replace(/^v/i, "").trim();
+  const refTag = refType === "tag" || (!refType && SEMVER_RE.test(cleanRef)) ? cleanRef : "";
+
   const rawVersion = normalizeVersion(
-    version ?? args.version ?? env?.INPUT_VERSION ?? (refTag || loadedManifest.version || "1.0.0")
+    version ?? args.version ?? (inputVersion || refTag || loadedManifest.version || "1.0.0")
   );
   const resolvedRepo = normalizeRepo(
     repo ?? args.repo ?? env?.GITHUB_REPOSITORY ?? inferRepoFromUrl(loadedManifest.url),
